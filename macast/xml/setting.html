@@ -39,6 +39,8 @@
                         placeholder="Macast launch parameters"
                         v-model="textarea">
                 </el-input>
+                <p>Built-in renderers: MPV, VLC, and PotPlayer (Windows). Player paths are detected automatically when possible. To set a custom executable path, add one or more of these keys to the existing JSON settings: <code>MPVPath</code>, <code>VLCPath</code>, <code>PotPlayerPath</code>.</p>
+                <p>VLC and PotPlayer are launched as external players. Pause, seek, volume, and playback status may not be synchronized with the casting device.</p>
 
                 <el-tooltip class="item" effect="dark" content="Macast will be restarted" placement="right">
                     <el-button :loading="connecting" :disabled="!is_json" v-on:click="save" round
@@ -81,7 +83,10 @@
                 <strong>taskbar</strong> / <strong>desktop panel</strong>, then you can push your media files from a
                 local DLNA client to your computer.<br/>
             </p>
-            <h2 id='how-to-use-third-party-player-plug-inmacast--v06'>How to use third-party player plugin</h2>
+            <h2>How to use built-in players</h2>
+            <p>Choose <strong>MPV</strong>, <strong>VLC</strong>, or (on Windows) <strong>PotPlayer</strong> from <code>Renderers</code> in the tray menu. No renderer plugin is needed. Macast detects common install locations and PATH entries automatically. To set a custom executable, add <code>MPVPath</code>, <code>VLCPath</code>, or <code>PotPlayerPath</code> to the existing JSON in this Setting tab, then save and restart.</p>
+            <p>VLC and PotPlayer are external players, so pause, seeking, volume, and playback status may not stay synchronized with the casting device. Use MPV for full DLNA control.</p>
+            <h2 id='how-to-use-third-party-player-plug-inmacast--v06'>How to use other third-party player plugins</h2>
             <ol start=''>
                 <li>Download the plugin you want from
                     <el-link type="primary" href='https://github.com/xfangfang/Macast-plugins'>

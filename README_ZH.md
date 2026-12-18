@@ -1,18 +1,15 @@
 <img align="center" src="macast_slogan.png" alt="slogan" height="auto"/>
 
-# Macast
+# Mycast
 
-[![visitor](https://visitor-badge.glitch.me/badge?page_id=xfangfang.Macast)](https://github.com/xfangfang/Macast/releases/latest)
-[![stars](https://img.shields.io/badge/dynamic/json?label=github%20stars&query=stargazers_count&url=https%3A%2F%2Fapi.github.com%2Frepos%2Fxfangfang%2FMacast)](https://github.com/xfangfang/Macast)
-[![plugins](https://shields-staging.herokuapp.com/github/directory-file-count/xfangfang/Macast-plugins?type=dir&label=plugins)](https://github.com/xfangfang/Macast-plugins)
-[![build](https://img.shields.io/github/workflow/status/xfangfang/Macast/Build%20Macast)](https://github.com/xfangfang/Macast/actions/workflows/build-macast.yaml)
-[![mac](https://img.shields.io/badge/MacOS-10.14%20and%20higher-lightgrey?logo=Apple)](https://github.com/xfangfang/Macast/releases/latest)
-[![windows](https://img.shields.io/badge/Windows-10-lightgrey?logo=Windows)](https://github.com/xfangfang/Macast/releases/latest)
-[![linux](https://img.shields.io/badge/Linux-Xorg-lightgrey?logo=Linux)](https://github.com/xfangfang/Macast/releases/latest)
+[![build](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml/badge.svg?branch=main)](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)
+[![release](https://img.shields.io/github/v/release/iSnolc/Mycast)](https://github.com/iSnolc/Mycast/releases/latest)
+[![downloads](https://img.shields.io/github/downloads/iSnolc/Mycast/total)](https://github.com/iSnolc/Mycast/releases/latest)
+[![upstream](https://img.shields.io/badge/upstream-xfangfang%2FMacast-blue)](https://github.com/xfangfang/Macast)
 
 [README_EN](README.md)
 
-Macast是一个跨平台的 **菜单栏\状态栏** 应用，用户可以使用电脑接收发送自手机的视频、图片和音乐，支持主流视频音乐软件和其他任何符合DLNA协议的投屏软件。
+Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一个跨平台的 **菜单栏\状态栏** 应用，可通过 DLNA 将手机上的视频、图片和音乐投屏到电脑。本分支增加了内置 VLC 和 Windows PotPlayer renderer，并保留 MPV 支持。
 
 
 😂 **请尽量使用英语在Github交流，如果喜欢的话可以点个star关注后续更多协议支持的更新**
@@ -21,20 +18,12 @@ Macast是一个跨平台的 **菜单栏\状态栏** 应用，用户可以使用�
 
 ## 安装
 
-进入页面选择对应的操作系统下载即可，应用使用方法及截图见下方。
+进入 [Mycast Releases](https://github.com/iSnolc/Mycast/releases/latest) 下载适用于操作系统的安装包。上游版本请访问 [xfangfang/Macast Releases](https://github.com/xfangfang/Macast/releases)。
 
 - ### MacOS || Windows || Debian
 
-  下载地址1:  [Macast 最新正式版 github下载](https://github.com/xfangfang/Macast/releases/latest)
-
-  下载地址2:  [Macast 最新正式版 gitee下载（上面访问无效可使用此备用链接）](https://gitee.com/xfangfang/Macast/releases/)
-
-- ### 包管理
-  你也可以使用包管理器安装macast  
-  ```shell
-  # 需要 python>=3.6
-  pip install macast
-  ```
+- ### 上游包管理
+  PyPI 上的 `macast` 包由上游项目维护；此 fork 的 Windows、macOS 和 Linux 安装包请从上方 **Mycast Releases** 下载。
 
   请查看我们的wiki页面获取更多的包管理相关信息（如：aur）: [Macast/wiki/Installation#package-manager](https://github.com/xfangfang/Macast/wiki/Installation#package-manager)  
   Linux用户使用包管理器安装时运行可能会有问题，建议替换如下两个库为我修改过的库（分别负责`菜单显示`与`文本复制`）：
@@ -48,9 +37,9 @@ Macast是一个跨平台的 **菜单栏\状态栏** 应用，用户可以使用�
 
 - ### 从源码构建或运行
 
-  构建请参阅: [Macast Development](docs/Development.md) 和 [build-macast.yaml](https://github.com/xfangfang/Macast/blob/main/.github/workflows/build-macast.yaml)
+  构建请参阅: [Development](docs/Development.md) 和 [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)。推送到 `main` 或提交 PR 会自动构建各平台安装包；发布新版本时，先将 `macast/.version` 更新为版本号（例如 `0.8`），再推送匹配的 `v0.8` 标签，CI 会自动构建并创建 GitHub Release。
   
-  运行只需要clone仓库，根据不同的操作系统于requirements文件中安装相关的包，并在项目根目录运行 `Macast.py` 即可。
+  运行只需要 clone 仓库，根据不同操作系统安装 requirements 文件中的依赖，并在项目根目录运行 `Macast.py`。
 
 
 
@@ -60,9 +49,10 @@ Macast是一个跨平台的 **菜单栏\状态栏** 应用，用户可以使用�
   1. 打开应用后，**菜单栏 \ 状态栏 \ 任务栏** 会出现一个图标，这时你的设备就可以接收来自同一局域网的DLNA投放了。
 
 - **进阶用户**  
-  1. 通过手动加载 [Macast插件](https://gitee.com/xfangfang/Macast-plugins), Macast可以支持调用其他播放器，如：IINA、PotPlayer等等，或适配国内各家私有的DLNA协议. 
-  2. 在应用内点击高级设置，可以直接在内置的插件商店中快速下载插件（使用github仓库地址，如果网络条件不好刷新不出来，那么还是通过手动加载的方式下载吧）
-  3. 支持修改默认播放器的快捷键或其他参数，见：[#how-to-set-personal-configurations-to-mpv](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-set-personal-configurations-to-mpv)
+  1. 内置支持 MPV、VLC，以及 Windows 上的 PotPlayer，可在托盘菜单的 **Renderers** 中切换，无需安装播放器插件。Macast 会尝试自动查找播放器；如果未找到，可在 **Advanced Setting → Setting** 的 JSON 配置中为 `MPVPath`、`VLCPath` 或 `PotPlayerPath` 添加可执行文件路径（请保留原有配置项）。
+  2. VLC 和 PotPlayer 作为外部播放器启动。由于它们没有通过 Macast 插件接入统一控制接口，暂停、进度拖动、音量和播放状态可能无法与投屏设备同步；需要完整 DLNA 控制时建议使用 MPV renderer。
+  3. 仍可通过手动加载 [Macast 插件](https://gitee.com/xfangfang/Macast-plugins) 使用 IINA 等其他播放器，或适配私有 DLNA 协议。内置插件商店也可用于安装扩展。
+  4. 修改 MPV 快捷键或其他参数，见：[#how-to-set-personal-configurations-to-mpv](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-set-personal-configurations-to-mpv)
 
 - **程序员**  
   1. 可以依照教程完成自己的脚本，快速地适配到你喜欢的播放器，或者增加一些新的功能插件，比如：边下边看，自动复制视频链接等等。教程和一些示例代码在：[Macast/wiki/Custom-Renderer](https://github.com/xfangfang/Macast/wiki/Custom-Renderer)  
@@ -118,7 +108,7 @@ Macast是一个跨平台的 **菜单栏\状态栏** 应用，用户可以使用�
   2. 你使用的手机系统和软件：如 安卓 bilibili
   3. bug复现：如何复现bug与bug是否可以稳定复现
   4. 程序运行的log（复现问题时候的log）：  
-    - windows下载debug版应用, 拖入cmd执行，复现问题后，关闭应用，ctrl-a全选复制：[download debug](https://github.com/xfangfang/Macast/releases/latest)  
+    - windows下载debug版应用, 拖入cmd执行，复现问题后，关闭应用，ctrl-a全选复制：[download debug](https://github.com/iSnolc/Mycast/releases/latest)
     - mac 终端输入：`/Applications/Macast.app/Contents/MacOS/Macast` 回车运行，复现问题后，关闭应用，复制log  
     - linux 安装deb后，命令行运行 `macast` \\ 或直接从源码运行 \\ 或包管理安装后命令行运行 `macast-cli`，复现问题后，关闭应用，复制log  
 

@@ -19,6 +19,7 @@ from .protocol import DLNAProtocol
 from .server import Service
 from .utils import RENDERER_DIR, PROTOCOL_DIR, Setting
 from macast_renderer.mpv import MPVRenderer
+from macast_renderer.external import PotPlayerRenderer, VLCRenderer
 
 logger = logging.getLogger("main")
 logger.setLevel(logging.DEBUG)
@@ -27,13 +28,20 @@ _ = gettext.gettext
 
 class MacastPlugin:
 
-    def __init__(self, path, title="None", plugin_instance=None, platform='none'):
-        # path is allowed to be set to None only when renderer is macast default plugin
+    def __init__(self, path, title="None", plugin_instance=None, platform='none', plugin_type=None):
+        # 仅内置 renderer/protocol 使用 None 作为插件文件路径。
         self.path = path
         self.title = title
         self.plugin_class = None
         self.plugin_instance = plugin_instance
         self.platform = platform
+        self.plugin_type = plugin_type
+        if plugin_type == 'renderer':
+            self.renderer = plugin_instance.__class__.__name__ if plugin_instance is not None else ''
+            if title in ('VLC', 'PotPlayer'):
+                self.desc = 'Macast 内置外部播放器 renderer'
+        elif plugin_type == 'protocol':
+            self.protocol = plugin_instance.__class__.__name__ if plugin_instance is not None else ''
         if path:
             try:
                 self.load_from_file(path)
@@ -52,7 +60,7 @@ class MacastPlugin:
             res['type'] = 'protocol'
         if self.path is None:
             res['default'] = True
-            res['desc'] = 'Macast default plugin'
+            res['desc'] = getattr(self, 'desc', 'Macast default plugin')
             res['version'] = Setting.version
         return res
 
@@ -65,7 +73,7 @@ class MacastPlugin:
     def check(self):
         """ Check if this renderer can run on your device
         """
-        if self.plugin_class is None:
+        if self.plugin_class is None and self.plugin_instance is None:
             return False
         if sys.platform in self.platform:
             return True
@@ -98,11 +106,13 @@ class MacastPlugin:
 
 class MacastPluginManager:
 
-    def __init__(self, renderer_default, protocol_default):
+    def __init__(self, renderer_default, protocol_default, renderer_builtins=None):
         sys.path.append(SETTING_DIR)
         self.create_plugin_dir(RENDERER_DIR)
         self.create_plugin_dir(PROTOCOL_DIR)
         self.renderer_list = [renderer_default]
+        self.renderer_list += [renderer for renderer in (renderer_builtins or [])
+                               if renderer.check()]
         self.renderer_list += self.load_macast_plugin(RENDERER_DIR)
         self.protocol_list = [protocol_default]
         self.protocol_list += self.load_macast_plugin(PROTOCOL_DIR)
@@ -191,8 +201,16 @@ class Macast(App):
         self.advanced_menuitem = None
 
         self.plugin_manager = MacastPluginManager(
-            MacastPlugin(None, format_class_name(renderer), renderer, 'darwin,win32,linux'),
-            MacastPlugin(None, format_class_name(protocol), protocol, 'darwin,win32,linux'))
+            MacastPlugin(None, format_class_name(renderer), renderer,
+                         'darwin,win32,linux', 'renderer'),
+            MacastPlugin(None, format_class_name(protocol), protocol,
+                         'darwin,win32,linux', 'protocol'),
+            [
+                MacastPlugin(None, 'VLC', VLCRenderer(lang),
+                             'darwin,win32,linux', 'renderer'),
+                MacastPlugin(None, 'PotPlayer', PotPlayerRenderer(lang),
+                             'win32', 'renderer'),
+            ])
 
         cherrypy.engine.subscribe('get_plugin_info', self.plugin_manager.get_info)
 
@@ -328,6 +346,13 @@ class Macast(App):
         self.setting_check = Setting.get(SettingProperty.CheckUpdate, 1)
         self.setting_menubar_icon = Setting.get(SettingProperty.MenubarIcon, 1 if sys.platform == 'darwin' else 0)
         self.setting_renderer = Setting.get(SettingProperty.Macast_Renderer, 'MPV')
+        available_renderers = [
+            renderer.title for renderer in self.plugin_manager.renderer_list]
+        if self.setting_renderer not in available_renderers:
+            logger.warning(
+                "Configured renderer %r is unavailable; falling back to %r",
+                self.setting_renderer, available_renderers[0])
+            self.setting_renderer = available_renderers[0]
         self.setting_protocol = Setting.get(SettingProperty.Macast_Protocol, 'DLNA')
         if self.setting_check:
             threading.Thread(target=self.check_update,
@@ -502,9 +527,14 @@ class Macast(App):
         super(Macast, self).quit(item)
 
 
+def get_mpv_path():
+    """返回 MPV 可执行文件路径，空配置时使用应用内置/系统默认路径。"""
+    return Setting.get(SettingProperty.MPVPath, '') or Setting.mpv_default_path
+
+
 def gui(renderer=None, protocol=None, lang=gettext.gettext):
     if renderer is None:
-        renderer = MPVRenderer(lang, Setting.mpv_default_path)
+        renderer = MPVRenderer(lang, get_mpv_path())
     if protocol is None:
         protocol = DLNAProtocol()
     Macast(renderer, protocol, lang).start()
@@ -512,7 +542,7 @@ def gui(renderer=None, protocol=None, lang=gettext.gettext):
 
 def cli(renderer=None, protocol=None):
     if renderer is None:
-        renderer = MPVRenderer(path=Setting.mpv_default_path)
+        renderer = MPVRenderer(path=get_mpv_path())
     if protocol is None:
         protocol = DLNAProtocol()
     Service(renderer, protocol).run()

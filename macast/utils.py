@@ -39,6 +39,10 @@ class SettingProperty(Enum):
     Macast_Protocol = 7
     Blocked_Interfaces = 8
     Additional_Interfaces = 9
+    # 内置播放器的可执行文件路径，留空时自动检测。
+    MPVPath = 10
+    VLCPath = 11
+    PotPlayerPath = 12
 
 
 class Setting:

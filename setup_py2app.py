@@ -21,7 +21,7 @@ OPTIONS = {
         'LSUIElement': True,
         'NSHighResolutionCapable': True,
         'LSMinimumSystemVersion': '10.12.0',
-        'CFBundleIdentifier': 'cn.xfangfang.Macast',
+        'CFBundleIdentifier': 'cn.isnolc.Mycast',
         'NSHumanReadableCopyright': copyright,
         'CFBundleShortVersionString': str(VERSION),
         'CFBundleVersion': str(VERSION),
