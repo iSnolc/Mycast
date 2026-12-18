@@ -28,7 +28,7 @@ Mycast is a cross-platform menu-bar application based on [xfangfang/Macast](http
 
 - ### Build from source
 
-  Please refer to: [Development](docs/Development.md) and [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml). Pushes to `main` and pull requests run cross-platform builds. To publish a release, update `macast/.version` (for example, to `0.8`), create the matching `v0.8` tag, and push it; CI builds the installers and publishes a GitHub Release automatically.
+  Please refer to: [Development](docs/Development.md) and [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml). Pushes to `main` and pull requests run cross-platform builds. To publish a release, update `macast/.version` (for example, to `0.8.1`), create the matching `v0.8.1` tag, and push it; CI builds the installers and publishes a GitHub Release automatically.
 
 
 ## Usage

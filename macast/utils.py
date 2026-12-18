@@ -18,8 +18,13 @@ import netifaces as ni
 if sys.platform == 'darwin':
     from AppKit import NSBundle
 elif sys.platform == 'win32':
-    import win32api
-    import win32con
+    try:
+        import win32api
+        import win32con
+    except ImportError:
+        # pywin32 仅用于 Windows 的开机启动菜单功能。
+        win32api = None
+        win32con = None
 
 logger = logging.getLogger("Utils")
 DEFAULT_PORT = 0
@@ -263,6 +268,8 @@ class Setting:
             """
             if "python" in os.path.basename(sys.executable).lower():
                 return (1, "Not support to set start at login.")
+            if win32api is None or win32con is None:
+                return (1, "Windows 开机启动功能需要安装 pywin32。")
 
             key = win32api.RegOpenKey(win32con.HKEY_CURRENT_USER,
                                       r'Software\Microsoft\Windows\CurrentVersion\Run',

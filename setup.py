@@ -23,7 +23,8 @@ if sys.platform == 'darwin':
 elif sys.platform == 'win32':
     INSTALL += ["pillow",
                 "pyperclip",
-                "pystray"]
+                "pystray",
+                "pywin32"]
 else:
     INSTALL += ["pillow",
                 "pystray @ git+https://github.com/xfangfang/pystray.git",

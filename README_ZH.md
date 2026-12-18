@@ -37,7 +37,7 @@ Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一�
 
 - ### 从源码构建或运行
 
-  构建请参阅: [Development](docs/Development.md) 和 [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)。推送到 `main` 或提交 PR 会自动构建各平台安装包；发布新版本时，先将 `macast/.version` 更新为版本号（例如 `0.8`），再推送匹配的 `v0.8` 标签，CI 会自动构建并创建 GitHub Release。
+  构建请参阅: [Development](docs/Development.md) 和 [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)。推送到 `main` 或提交 PR 会自动构建各平台安装包；发布新版本时，先将 `macast/.version` 更新为版本号（例如 `0.8.1`），再推送匹配的 `v0.8.1` 标签，CI 会自动构建并创建 GitHub Release。
   
   运行只需要 clone 仓库，根据不同操作系统安装 requirements 文件中的依赖，并在项目根目录运行 `Macast.py`。
 

@@ -4,5 +4,6 @@ lxml
 pillow
 requests
 netifaces
+pywin32; sys_platform == 'win32'
 git+https://github.com/xfangfang/pystray.git
 git+https://github.com/xfangfang/pyperclip.git
