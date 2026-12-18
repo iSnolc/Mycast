@@ -99,6 +99,29 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows debug build failed' }
           Copy-Item 'dist/Macast.exe' "Macast-Windows-v$version-debug.exe"
 
+      - name: Smoke test packaged Windows executable
+        shell: pwsh
+        run: |
+          $stdout = Join-Path $env:RUNNER_TEMP 'mycast-smoke.stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'mycast-smoke.stderr.log'
+          $process = Start-Process -FilePath 'dist/Macast.exe' -PassThru -NoNewWindow `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          try {
+            if ($process.WaitForExit(20000)) {
+              $output = @()
+              if (Test-Path $stdout) { $output += Get-Content $stdout -Raw }
+              if (Test-Path $stderr) { $output += Get-Content $stderr -Raw }
+              throw "Packaged Macast exited during startup (code $($process.ExitCode)).`n$($output -join "`n")"
+            }
+            Write-Host 'Packaged Macast stayed alive for 20 seconds.'
+          }
+          finally {
+            if (-not $process.HasExited) {
+              & taskkill.exe /PID $process.Id /T /F | Out-Null
+              if ($LASTEXITCODE -ne 0) { Write-Warning "Could not stop smoke-test process tree $($process.Id)." }
+            }
+          }
+
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
