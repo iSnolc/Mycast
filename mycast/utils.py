@@ -24,6 +24,7 @@ elif sys.platform == 'win32':
     try:
         import win32api
         import win32con
+        import winerror
     except ImportError:
         # pywin32 仅用于 Windows 的开机启动菜单功能。
         win32api = None
@@ -299,34 +300,33 @@ class Setting:
                      'to delete login item "{}"'.format(app_name)])
             return res
         elif sys.platform == 'win32':
-            """Find the path of Mycast.exe so as to create shortcut.
-            """
             if "python" in os.path.basename(sys.executable).lower():
                 return (1, "Not support to set start at login.")
             if win32api is None or win32con is None:
                 return (1, "Windows 开机启动功能需要安装 pywin32。")
 
-            key = win32api.RegOpenKey(win32con.HKEY_CURRENT_USER,
-                                      r'Software\Microsoft\Windows\CurrentVersion\Run',
-                                      0,
-                                      win32con.KEY_SET_VALUE)
-            logger.info(sys.executable)
-            if launch:
+            run_key = r'Software\Microsoft\Windows\CurrentVersion\Run'
+            try:
+                if launch:
+                    key, _ = win32api.RegCreateKeyEx(win32con.HKEY_CURRENT_USER, run_key,
+                                                     win32con.KEY_SET_VALUE)
+                else:
+                    key = win32api.RegOpenKey(win32con.HKEY_CURRENT_USER, run_key, 0,
+                                               win32con.KEY_SET_VALUE)
                 try:
-                    win32api.RegSetValueEx(key, 'Mycast', 0, win32con.REG_SZ, sys.executable)
+                    if launch:
+                        command = '"{}"'.format(sys.executable)
+                        win32api.RegSetValueEx(key, 'Mycast', 0, win32con.REG_SZ, command)
+                    else:
+                        win32api.RegDeleteValue(key, 'Mycast')
+                finally:
                     win32api.RegCloseKey(key)
-                except Exception as e:
-                    logger.error(e)
-                    # cherrypy.engine.publish("app_notify", "ERROR", f"{e}")
-                return 0, 1
-            else:
-                try:
-                    win32api.RegDeleteValue(key, 'Mycast')
-                    win32api.RegCloseKey(key)
-                except Exception as e:
-                    logger.error(e)
-                    # cherrypy.engine.publish("app_notify", "ERROR", f"{e}")
-                return 0, 1
+            except win32api.error as error:
+                if not launch and error.winerror == winerror.ERROR_FILE_NOT_FOUND:
+                    return (0, "")
+                logger.error("Could not update Windows startup settings: %s", error)
+                return (1, str(error))
+            return (0, "")
         else:
             return (1, 'Not support current platform.')
 
