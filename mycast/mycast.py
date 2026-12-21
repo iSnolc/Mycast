@@ -4,7 +4,6 @@ import os
 import re
 import sys
 import time
-import json
 import cherrypy
 import logging
 import threading
@@ -18,15 +17,22 @@ from .gui import App, MenuItem, Platform
 from .protocol import DLNAProtocol
 from .server import Service
 from .utils import RENDERER_DIR, PROTOCOL_DIR, Setting
-from macast_renderer.mpv import MPVRenderer
-from macast_renderer.external import PotPlayerRenderer, VLCRenderer
+from mycast_renderer.mpv import MPVRenderer
+from mycast_renderer.external import PotPlayerRenderer, VLCRenderer
 
 logger = logging.getLogger("main")
 logger.setLevel(logging.DEBUG)
 _ = gettext.gettext
 
 
-class MacastPlugin:
+def _release_version(tag):
+    match = re.fullmatch(r'v?(\d+)\.(\d+)(?:\.(\d+))?', tag)
+    if match is None:
+        raise ValueError('Invalid release version: {}'.format(tag))
+    return tuple(int(part or 0) for part in match.groups())
+
+
+class MycastPlugin:
 
     def __init__(self, path, title="None", plugin_instance=None, platform='none', plugin_type=None):
         # 仅内置 renderer/protocol 使用 None 作为插件文件路径。
@@ -39,7 +45,7 @@ class MacastPlugin:
         if plugin_type == 'renderer':
             self.renderer = plugin_instance.__class__.__name__ if plugin_instance is not None else ''
             if title in ('VLC', 'PotPlayer'):
-                self.desc = 'Macast 内置外部播放器 renderer'
+                self.desc = 'Mycast 内置外部播放器 renderer'
         elif plugin_type == 'protocol':
             self.protocol = plugin_instance.__class__.__name__ if plugin_instance is not None else ''
         if path:
@@ -60,7 +66,7 @@ class MacastPlugin:
             res['type'] = 'protocol'
         if self.path is None:
             res['default'] = True
-            res['desc'] = getattr(self, 'desc', 'Macast default plugin')
+            res['desc'] = getattr(self, 'desc', 'Mycast default plugin')
             res['version'] = Setting.version
         return res
 
@@ -86,7 +92,7 @@ class MacastPlugin:
         base_name = os.path.basename(path)[:-3]
         with open(path, 'r', encoding='utf-8') as f:
             renderer_file = f.read()
-            metadata = re.findall("<macast.(.*?)>(.*?)</macast", renderer_file)
+            metadata = re.findall(r'<(?:mycast|macast)\.([^>]+)>(.*?)</(?:mycast|macast)\.', renderer_file)
             print("<Load Plugin from {}".format(base_name))
             for key, value in metadata:
                 print('%-10s: %s' % (key, value))
@@ -104,27 +110,32 @@ class MacastPlugin:
             return
 
 
-class MacastPluginManager:
+class MycastPluginManager:
 
     def __init__(self, renderer_default, protocol_default, renderer_builtins=None):
+        Setting.load()
+        for module_name, module in tuple(sys.modules.items()):
+            if module_name.split('.', 1)[0] in ('mycast', 'mycast_renderer'):
+                legacy_name = module_name.replace('mycast', 'macast')
+                sys.modules.setdefault(legacy_name, module)
         sys.path.append(SETTING_DIR)
         self.create_plugin_dir(RENDERER_DIR)
         self.create_plugin_dir(PROTOCOL_DIR)
         self.renderer_list = [renderer_default]
         self.renderer_list += [renderer for renderer in (renderer_builtins or [])
                                if renderer.check()]
-        self.renderer_list += self.load_macast_plugin(RENDERER_DIR)
+        self.renderer_list += self.load_mycast_plugin(RENDERER_DIR)
         self.protocol_list = [protocol_default]
-        self.protocol_list += self.load_macast_plugin(PROTOCOL_DIR)
+        self.protocol_list += self.load_mycast_plugin(PROTOCOL_DIR)
 
     def get_renderer(self, name):
         plugin = self.get_plugin_from_list(self.renderer_list, name)
-        Setting.set(SettingProperty.Macast_Renderer, plugin.title)
+        Setting.set(SettingProperty.Mycast_Renderer, plugin.title)
         return plugin.get_instance()
 
     def get_protocol(self, name):
         plugin = self.get_plugin_from_list(self.protocol_list, name)
-        Setting.set(SettingProperty.Macast_Protocol, plugin.title)
+        Setting.set(SettingProperty.Mycast_Protocol, plugin.title)
         return plugin.get_instance()
 
     def get_info(self):
@@ -136,7 +147,7 @@ class MacastPluginManager:
         return res
 
     @staticmethod
-    def get_plugin_from_list(plugin_list, title) -> MacastPlugin:
+    def get_plugin_from_list(plugin_list, title) -> MycastPlugin:
         for i in plugin_list:
             if title == i.title:
                 print("using plugin: {}".format(title))
@@ -146,7 +157,7 @@ class MacastPluginManager:
             return plugin_list[0]
 
     @staticmethod
-    def load_macast_plugin(path: str):
+    def load_mycast_plugin(path: str):
         plugin_path = os.path.join(SETTING_DIR, path)
         if not os.path.exists(plugin_path):
             return
@@ -155,7 +166,7 @@ class MacastPluginManager:
         plugins = filter(lambda s: s.endswith('.py') and s != '__init__.py', plugins)
         for plugin in plugins:
             path = os.path.join(plugin_path, plugin)
-            plugin_config = MacastPlugin(path)
+            plugin_config = MycastPlugin(path)
             if plugin_config.check():
                 plugin_list.append(plugin_config)
         return plugin_list
@@ -171,7 +182,7 @@ class MacastPluginManager:
             open(init_file_path, 'a').close()
 
 
-class Macast(App):
+class Mycast(App):
     if sys.platform == 'win32':
         ICON_MAP = ['assets/icon.ico',
                     'assets/menu_light_large.png',
@@ -200,15 +211,15 @@ class Macast(App):
         self.protocol_menuitem = None
         self.advanced_menuitem = None
 
-        self.plugin_manager = MacastPluginManager(
-            MacastPlugin(None, format_class_name(renderer), renderer,
+        self.plugin_manager = MycastPluginManager(
+            MycastPlugin(None, format_class_name(renderer), renderer,
                          'darwin,win32,linux', 'renderer'),
-            MacastPlugin(None, format_class_name(protocol), protocol,
+            MycastPlugin(None, format_class_name(protocol), protocol,
                          'darwin,win32,linux', 'protocol'),
             [
-                MacastPlugin(None, 'VLC', VLCRenderer(lang),
+                MycastPlugin(None, 'VLC', VLCRenderer(lang),
                              'darwin,win32,linux', 'renderer'),
-                MacastPlugin(None, 'PotPlayer', PotPlayerRenderer(lang),
+                MycastPlugin(None, 'PotPlayer', PotPlayerRenderer(lang),
                              'win32', 'renderer'),
             ])
 
@@ -226,10 +237,10 @@ class Macast(App):
         self.service = Service(self.plugin_manager.get_renderer(self.setting_renderer),
                                self.plugin_manager.get_protocol(self.setting_protocol))
 
-        icon_path = os.path.join(os.path.dirname(__file__), Macast.ICON_MAP[self.setting_menubar_icon])
+        icon_path = os.path.join(os.path.dirname(__file__), Mycast.ICON_MAP[self.setting_menubar_icon])
         template = None if self.setting_menubar_icon == 0 else True
         self.copy_menuitem = None
-        super(Macast, self).__init__("Macast",
+        super(Mycast, self).__init__("Mycast",
                                      icon_path,
                                      self.build_app_menu(),
                                      template
@@ -242,7 +253,7 @@ class Macast(App):
         cherrypy.engine.subscribe('ssdp_update_ip', self.update_service_ip)
         cherrypy.engine.subscribe('app_notify', self.notification)
         self.start_cast()
-        logger.debug("Macast APP started")
+        logger.debug("Mycast APP started")
 
     def build_app_menu(self):
         self.toggle_menuitem = MenuItem(_("Stop Cast"), self.on_toggle_service_click, key="p")
@@ -297,7 +308,7 @@ class Macast(App):
                 self.protocol_menuitem.children[0].checked = True
 
         platform_options = []
-        """To judge whether Macast was launched by scripts or by packaged app.
+        """To judge whether Mycast was launched by scripts or by packaged app.
         """
         if sys.platform == 'darwin' and sys.executable.endswith("Contents/MacOS/python"):
             platform_options = [self.start_at_login_menuitem]
@@ -344,8 +355,8 @@ class Macast(App):
     def init_setting(self):
         self.setting_start_at_login = Setting.get(SettingProperty.StartAtLogin, 0)
         self.setting_check = Setting.get(SettingProperty.CheckUpdate, 1)
-        self.setting_menubar_icon = Setting.get(SettingProperty.MenubarIcon, 1 if sys.platform == 'darwin' else 0)
-        self.setting_renderer = Setting.get(SettingProperty.Macast_Renderer, 'MPV')
+        self.setting_menubar_icon = Setting.get(SettingProperty.MenubarIcon, 0)
+        self.setting_renderer = Setting.get(SettingProperty.Mycast_Renderer, 'MPV')
         available_renderers = [
             renderer.title for renderer in self.plugin_manager.renderer_list]
         if self.setting_renderer not in available_renderers:
@@ -353,7 +364,7 @@ class Macast(App):
                 "Configured renderer %r is unavailable; falling back to %r",
                 self.setting_renderer, available_renderers[0])
             self.setting_renderer = available_renderers[0]
-        self.setting_protocol = Setting.get(SettingProperty.Macast_Protocol, 'DLNA')
+        self.setting_protocol = Setting.get(SettingProperty.Mycast_Protocol, 'DLNA')
         if self.setting_check:
             threading.Thread(target=self.check_update,
                              kwargs={
@@ -369,21 +380,22 @@ class Macast(App):
         self.service.run_async()
 
     def check_update(self, verbose=True):
-        release_url = 'https://github.com/xfangfang/Macast/releases/latest'
-        api_url = 'https://api.github.com/repos/xfangfang/Macast/releases/latest'
+        release_url = 'https://github.com/iSnolc/Mycast/releases/latest'
+        api_url = 'https://api.github.com/repos/iSnolc/Mycast/releases/latest'
         try:
-            res = json.loads(requests.get(api_url).text)
-            online_version = re.findall(r'(\d+\.*\d+)', res['tag_name'])[0]
+            response = requests.get(api_url, timeout=10)
+            response.raise_for_status()
+            release_tag = response.json()['tag_name']
 
-            logger.info("tag_name: {}".format(res['tag_name']))
+            logger.info("tag_name: {}".format(release_tag))
 
-            if float(Setting.get_version()) < float(online_version):
-                self.dialog(_("Macast New Update {}").format(res['tag_name']),
+            if _release_version(Setting.get_version()) < _release_version(release_tag):
+                self.dialog(_("Mycast New Update {}").format(release_tag),
                             lambda: self.open_browser(release_url),
                             ok="Update")
             else:
                 if verbose:
-                    self.notification("Macast", _("You're up to date."))
+                    self.notification("Mycast", _("You're up to date."))
         except Exception as e:
             logger.error("get update info error: {}".format(e))
 
@@ -408,13 +420,13 @@ class Macast(App):
         else:
             msg = _("running at desktop panel")
         if self.platform == Platform.Darwin:
-            self.notification(_("Macast is hidden"), msg, sound=False)
+            self.notification(_("Mycast is hidden"), msg, sound=False)
         else:
             # Pystray may fail to send notifications due to incomplete initialization
             # during the startup, so wait a moment
             threading.Thread(target=lambda: (
                 time.sleep(2),
-                self.notification(_("Macast is hidden"), msg, sound=False),
+                self.notification(_("Mycast is hidden"), msg, sound=False),
             )).start()
         self.update_service_status()
 
@@ -463,7 +475,7 @@ class Macast(App):
         self.stop_cast()
         # todo 生成新的 uuid
         self.service.protocol = protocol_config.get_instance()
-        Setting.set(SettingProperty.Macast_Protocol, protocol_config.title)
+        Setting.set(SettingProperty.Mycast_Protocol, protocol_config.title)
         self.setting_protocol = protocol_config.title
         self.setting_menuitem.children = self.build_setting_menu()
         # reload menu
@@ -474,7 +486,7 @@ class Macast(App):
     def on_renderer_change_click(self, item):
         renderer_config = self.plugin_manager.renderer_list[item.data]
         self.service.renderer = renderer_config.get_instance()
-        Setting.set(SettingProperty.Macast_Renderer, renderer_config.title)
+        Setting.set(SettingProperty.Mycast_Renderer, renderer_config.title)
         self.setting_renderer = renderer_config.title
         self.setting_menuitem.children = self.build_setting_menu()
         # reload menu
@@ -517,14 +529,14 @@ class Macast(App):
             i.checked = False
         item.checked = True
         Setting.set(SettingProperty.MenubarIcon, item.data)
-        icon_path = os.path.join(os.path.dirname(__file__), Macast.ICON_MAP[item.data])
+        icon_path = os.path.join(os.path.dirname(__file__), Mycast.ICON_MAP[item.data])
         template = None if item.data == 0 else True
         self.update_icon(icon_path, template)
 
     def quit(self, item):
         if Setting.is_service_running():
             self.stop_cast()
-        super(Macast, self).quit(item)
+        super(Mycast, self).quit(item)
 
 
 def get_mpv_path():
@@ -537,7 +549,7 @@ def gui(renderer=None, protocol=None, lang=gettext.gettext):
         renderer = MPVRenderer(lang, get_mpv_path())
     if protocol is None:
         protocol = DLNAProtocol()
-    Macast(renderer, protocol, lang).start()
+    Mycast(renderer, protocol, lang).start()
 
 
 def cli(renderer=None, protocol=None):

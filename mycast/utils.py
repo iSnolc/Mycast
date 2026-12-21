@@ -11,8 +11,11 @@ import logging
 import platform
 import locale
 import cherrypy
+import shutil
 import subprocess
+import tempfile
 from enum import Enum
+from pathlib import Path
 import netifaces as ni
 
 if sys.platform == 'darwin':
@@ -28,7 +31,7 @@ elif sys.platform == 'win32':
 
 logger = logging.getLogger("Utils")
 DEFAULT_PORT = 0
-SETTING_DIR = appdirs.user_config_dir('Macast', 'xfangfang')
+SETTING_DIR = appdirs.user_config_dir('Mycast', 'xfangfang')
 PROTOCOL_DIR = 'protocol'
 RENDERER_DIR = 'renderer'
 
@@ -40,8 +43,8 @@ class SettingProperty(Enum):
     MenubarIcon = 3
     ApplicationPort = 4
     DLNA_FriendlyName = 5
-    Macast_Renderer = 6
-    Macast_Protocol = 7
+    Mycast_Renderer = 6
+    Mycast_Protocol = 7
     Blocked_Interfaces = 8
     Additional_Interfaces = 9
     # 内置播放器的可执行文件路径，留空时自动检测。
@@ -53,10 +56,10 @@ class SettingProperty(Enum):
 class Setting:
     setting = {}
     version = None
-    setting_path = os.path.join(SETTING_DIR, "macast_setting.json")
+    setting_path = os.path.join(SETTING_DIR, "mycast_setting.json")
     last_ip = None
     base_path = None
-    friendly_name = "Macast({})".format(platform.node())
+    friendly_name = "Mycast({})".format(platform.node())
     temp_friendly_name = None
     mpv_default_path = 'mpv'
 
@@ -80,17 +83,49 @@ class Setting:
                     Setting.version = f.read().strip()
             except FileNotFoundError as e:
                 Setting.version = "0.0"
-        if bool(Setting.setting) is False:
-            if not os.path.exists(Setting.setting_path):
+        if not Setting.setting:
+            try:
+                Setting._migrate_legacy_config()
+                with open(Setting.setting_path, encoding='utf-8') as setting_file:
+                    Setting.setting = json.load(setting_file)
+                logger.error(Setting.setting)
+            except FileNotFoundError:
                 Setting.setting = {}
-            else:
-                try:
-                    with open(Setting.setting_path, "r") as f:
-                        Setting.setting = json.load(fp=f)
-                    logger.error(Setting.setting)
-                except Exception as e:
-                    logger.error(e)
+            except Exception as error:
+                Setting.setting = {}
+                logger.error(error)
         return Setting.setting
+
+    @staticmethod
+    def _migrate_legacy_config():
+        """Copy the previous installation's settings on the first launch."""
+        current_file = Path(Setting.setting_path)
+        current_dir = current_file.parent
+        legacy_dir = Path(appdirs.user_config_dir('Macast', 'xfangfang'))
+        legacy_file = legacy_dir / 'macast_setting.json'
+        if current_dir.exists() or not legacy_file.is_file():
+            return
+
+        with legacy_file.open(encoding='utf-8') as setting_file:
+            settings = json.load(setting_file)
+        for old_key in ('Macast_Renderer', 'Macast_Protocol'):
+            if old_key in settings:
+                new_key = old_key.replace('Macast_', 'Mycast_')
+                settings.setdefault(new_key, settings.pop(old_key))
+        if settings.get('DLNA_FriendlyName') == 'Macast({})'.format(platform.node()):
+            settings['DLNA_FriendlyName'] = Setting.friendly_name
+
+        with tempfile.TemporaryDirectory(prefix='.mycast-', dir=str(current_dir.parent)) as temp_dir:
+            staged_dir = Path(temp_dir) / 'config'
+            shutil.copytree(str(legacy_dir), str(staged_dir), ignore=shutil.ignore_patterns(
+                legacy_file.name, 'macast.log', '__pycache__', '*.pyc'))
+            (staged_dir / current_file.name).write_text(
+                json.dumps(settings, sort_keys=True, indent=4), encoding='utf-8')
+            try:
+                staged_dir.rename(current_dir)
+            except OSError:
+                if not current_dir.exists():
+                    raise
 
     @staticmethod
     def reload():
@@ -232,7 +267,7 @@ class Setting:
         if sys.platform == 'darwin':
             app_path = NSBundle.mainBundle().bundlePath()
             if not app_path.startswith("/Applications"):
-                return (1, "You need move Macast.app to Applications folder.")
+                return (1, "You need move Mycast.app to Applications folder.")
             app_name = app_path.split("/")[-1].split(".")[0]
             res = Setting.system_shell(
                 ['osascript',
@@ -245,7 +280,7 @@ class Setting:
             # apps which start at login
             if launch:
                 if app_name in apps:
-                    return (0, "Macast is already in login items.")
+                    return (0, "Mycast is already in login items.")
                 res = Setting.system_shell(
                     ['osascript',
                      '-e',
@@ -256,7 +291,7 @@ class Setting:
                      ])
             else:
                 if app_name not in apps:
-                    return (0, "Macast is already not in login items.")
+                    return (0, "Mycast is already not in login items.")
                 res = Setting.system_shell(
                     ['osascript',
                      '-e',
@@ -264,7 +299,7 @@ class Setting:
                      'to delete login item "{}"'.format(app_name)])
             return res
         elif sys.platform == 'win32':
-            """Find the path of Macast.exe so as to create shortcut.
+            """Find the path of Mycast.exe so as to create shortcut.
             """
             if "python" in os.path.basename(sys.executable).lower():
                 return (1, "Not support to set start at login.")
@@ -278,7 +313,7 @@ class Setting:
             logger.info(sys.executable)
             if launch:
                 try:
-                    win32api.RegSetValueEx(key, 'Macast', 0, win32con.REG_SZ, sys.executable)
+                    win32api.RegSetValueEx(key, 'Mycast', 0, win32con.REG_SZ, sys.executable)
                     win32api.RegCloseKey(key)
                 except Exception as e:
                     logger.error(e)
@@ -286,7 +321,7 @@ class Setting:
                 return 0, 1
             else:
                 try:
-                    win32api.RegDeleteValue(key, 'Macast')
+                    win32api.RegDeleteValue(key, 'Mycast')
                     win32api.RegCloseKey(key)
                 except Exception as e:
                     logger.error(e)
@@ -312,7 +347,7 @@ class Setting:
 
     @staticmethod
     def get_server_info():
-        return '{}/{} UPnP/1.0 Macast/{}'.format(Setting.get_system(),
+        return '{}/{} UPnP/1.0 Mycast/{}'.format(Setting.get_system(),
                                                  Setting.get_system_version(),
                                                  Setting.get_version())
 
@@ -358,7 +393,7 @@ class Setting:
         if sys.platform == 'darwin' and sys.executable.endswith("Contents/MacOS/python"):
             # run from py2app build
             Setting.stop_service()
-            executable = sys.executable[:-6] + 'Macast'
+            executable = sys.executable[:-6] + 'Mycast'
             os.execv(executable, [executable, executable])
         elif sys.platform == 'linux' and getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
             # run from pyinstaller build on linux

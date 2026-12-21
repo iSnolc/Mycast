@@ -563,7 +563,7 @@ class DLNAProtocol(Protocol):
     def call(self, rawbody):
         """Processing requests from DLNA clients
         The request from the client is passed into this method
-        through the DLNAHandler(macast.py -> class DLNAHandler).
+        through the DLNAHandler(mycast.py -> class DLNAHandler).
         If the Render class implements the corresponding action method,
         the method will be called automatically.
         Otherwise, the corresponding state variable will be returned
@@ -900,11 +900,11 @@ class Handler:
             cherrypy.response.headers['Content-Type'] = 'application/json;charset:utf-8'
             query = kwargs.get('query', '')
             res = {
-                'api?query=log': 'get logs of macast',
-                'api?query=settings': 'get settings of macast',
+                'api?query=log': 'get logs of mycast',
+                'api?query=settings': 'get settings of mycast',
             }
             if query == 'log':
-                log_path = os.path.join(SETTING_DIR, 'macast.log')
+                log_path = os.path.join(SETTING_DIR, 'mycast.log')
                 data = ''
                 try:
                     with open(log_path, 'r', encoding='utf-8') as f:
@@ -998,8 +998,8 @@ class DLNAHandler(Handler):
             manufacturer="xfangfang",
             manufacturer_url="https://github.com/xfangfang",
             model_description="AVTransport Media Renderer",
-            model_name="Macast",
-            model_url="https://xfangfang.github.io/Macast",
+            model_name="Mycast",
+            model_url="https://github.com/iSnolc/Mycast",
             model_number=Setting.get_version(),
             uuid=Setting.get_usn(),
             serial_num=1024,

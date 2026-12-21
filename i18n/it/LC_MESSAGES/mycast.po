@@ -1,4 +1,4 @@
-# Macast Language File.
+# Mycast Language File.
 # Copyright (C) 2021 Macast
 # xfangfang <github.com/xfangfang>, 2021.
 #
@@ -60,8 +60,8 @@ msgstr "Controlla se ci sono aggiornamenti"
 msgid "Help"
 msgstr "Aiuto"
 
-msgid "Macast New Update {}"
-msgstr "Nuovo aggiornamento di Macast {}"
+msgid "Mycast New Update {}"
+msgstr "Nuovo aggiornamento di Mycast {}"
 
 msgid "You're up to date."
 msgstr "Sei aggiornato."
@@ -78,8 +78,8 @@ msgstr "in esecuzione alla barra del menu"
 msgid "running at desktop panel"
 msgstr "in esecuzione sul pannello del desktop"
 
-msgid "Macast is hidden"
-msgstr "Macast è nascosto"
+msgid "Mycast is hidden"
+msgstr "Mycast è nascosto"
 
 msgid "Copy Video URI"
 msgstr "Copia URI video"
@@ -144,8 +144,8 @@ msgstr "attendere prego"
 msgid "Cannot start player"
 msgstr "Impossibile avviare il player"
 
-msgid "You need move Macast.app to Applications folder."
-msgstr "Devi spostare Macast.app nella cartella Applicazioni."
+msgid "You need move Mycast.app to Applications folder."
+msgstr "Devi spostare Mycast.app nella cartella Applicazioni."
 
 msgid "Update"
 msgstr "Aggiornamento"

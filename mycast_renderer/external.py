@@ -9,8 +9,8 @@ import threading
 
 import cherrypy
 
-from macast.renderer import Renderer
-from macast.utils import Setting, SettingProperty
+from mycast.renderer import Renderer
+from mycast.utils import Setting, SettingProperty
 
 logger = logging.getLogger("ExternalPlayerRenderer")
 
@@ -65,7 +65,7 @@ class ExternalPlayerRenderer(Renderer):
         return [executable, url]
 
     def set_media_pause(self):
-        # 外部播放器暂无统一控制接口，无法转发 Macast 的 DLNA 控制命令。
+        # 外部播放器暂无统一控制接口，无法转发 Mycast 的 DLNA 控制命令。
         pass
 
     def set_media_resume(self):

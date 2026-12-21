@@ -96,8 +96,8 @@ class Service:
         self.ssdp_monitor.subscribe()
         cherrypy.config.update({
             'log.screen': False,
-            'log.access_file': os.path.join(SETTING_DIR, 'macast.log'),
-            'log.error_file': os.path.join(SETTING_DIR, 'macast.log'),
+            'log.access_file': os.path.join(SETTING_DIR, 'mycast.log'),
+            'log.error_file': os.path.join(SETTING_DIR, 'mycast.log'),
         })
         # cherrypy.engine.autoreload.files.add(Setting.setting_path)
         cherrypy_config = {
@@ -156,7 +156,7 @@ class Service:
         cherrypy.engine.publish('ssdp_notify')
 
     def run(self):
-        """Start macast thread
+        """Start mycast thread
         """
         cherrypy.engine.start()
         # update current port
@@ -167,7 +167,7 @@ class Service:
             usn = Setting.get_usn(refresh=True)
             logger.error("Change usn to: {}".format(usn))
             Setting.set(SettingProperty.ApplicationPort, port)
-            name = "Macast({0:04d})".format(random.randint(0, 9999))
+            name = "Mycast({0:04d})".format(random.randint(0, 9999))
             logger.error("Change name to: {}".format(name))
             Setting.set_temp_friendly_name(name)
             self.protocol.handler.reload()
@@ -178,7 +178,7 @@ class Service:
         logger.info("Service stopped")
 
     def stop(self):
-        """Stop macast thread
+        """Stop mycast thread
         """
         Setting.stop_service()
         if self.thread is not None:

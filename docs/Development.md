@@ -1,4 +1,4 @@
-# Macast Development
+# Mycast Development
 
 On windows and Linux, we use **pystray**  to add menubar icon support, and use **pyinstaller** to package application.
 We use **rumps** and **py2app** on MacOS which have better performance and smaller package size.
@@ -17,16 +17,16 @@ mkdir -p bin && tar --strip-components 2 -C bin -xzvf mpv-latest.tar.gz mpv.app/
 
 ```shell
 pip install -r requirements/darwin.txt
-python Macast.py
+python Mycast.py
 ```
 
 ### 3. package
 
 ```shell
 pip install py2app
-pip install setuptools==44.0.0 # try this if you cannot run Macast.app
-python setup.py py2app
-cp -R bin dist/Macast.app/Contents/Resources/
+pip install setuptools==44.0.0 # try this if you cannot run Mycast.app
+python setup_py2app.py py2app --arch=x86_64
+cp -R bin dist/Mycast.app/Contents/Resources/
 open dist
 ```
 
@@ -45,14 +45,14 @@ $client.DownloadFile('https://nchc.dl.sourceforge.net/project/mpv-player-windows
 
 ```powershell
 pip install -r requirements/common.txt
-python Macast.py
+python Mycast.py
 ```
 
 ### 3. package
 
 ```powershell
 pip install pyinstaller
-pyinstaller --noconfirm -F -w --additional-hooks-dir=. --add-data=".version;." --add-data="macast/xml/*;macast/xml"  --add-data="i18n/zh_CN/LC_MESSAGES/*.mo;i18n/zh_CN/LC_MESSAGES" --add-data="assets/*;assets" --add-binary="bin/mpv.exe;bin" --icon=assets/icon.ico Macast.py
+pyinstaller --noconfirm -F -w --name Mycast --additional-hooks-dir=. --hidden-import win32api --hidden-import win32con --add-data "mycast/.version;." --add-data "mycast/xml;mycast/xml" --add-data "mycast/assets;mycast/assets" --add-data "i18n;i18n" --add-binary "bin/mpv.exe;bin" --icon "mycast/assets/icon.ico" Mycast.py
 ```
 
 
@@ -68,9 +68,9 @@ sudo apt install mpv
 
 ```shell
 pip install -r requirements/common.txt
-python Macast.py
+python Mycast.py
 # if there is something wrong, try this:
-export PYSTRAY_BACKEND=gtk && python3 Macast.py
+export PYSTRAY_BACKEND=gtk && python3 Mycast.py
 ```
 
 Tips: Make sure you can use **gi**:
@@ -95,18 +95,18 @@ For details of GUI support, please refer to: https://pystray.readthedocs.io/en/l
 ```shell
 # build binary
 pip install pyinstaller
-pyinstaller --noconfirm -F -w --additional-hooks-dir=. --add-data=".version:." --add-data="macast/xml/*:macast/xml"  --add-data="i18n/zh_CN/LC_MESSAGES/*.mo:i18n/zh_CN/LC_MESSAGES" --add-data="assets/*:assets" Macast.py
+pyinstaller --noconfirm -F -w --name Mycast --additional-hooks-dir=. --add-data="mycast/.version:." --add-data="mycast/xml:mycast/xml" --add-data="i18n:i18n" --add-data="mycast/assets:mycast/assets" Mycast.py
 # build deb
-export VERSION=`cat .version`
+VERSION="$(cat mycast/.version)"
 mkdir -p dist/DEBIAN
 mkdir -p dist/usr/bin
 mkdir -p dist/usr/share/applications
 mkdir -p dist/usr/share/icons
-echo -e "Package: Macast\nVersion: ${VERSION}\nArchitecture: amd64\nMaintainer: xfangfang\nDescription: DLNA Media Renderer\nDepends: mpv" > dist/DEBIAN/control
-echo -e "[Desktop Entry]\nName=Macast\nComment=DLNA Media Renderer\nExec=/usr/bin/macast\nIcon=/usr/share/icons/Macast.png\nTerminal=false\nType=Application\nCategories=Video" > dist/usr/share/applications/macast.desktop
-mv dist/Macast dist/usr/bin/macast
-cp assets/icon.png dist/usr/share/icons/Macast.png
-dpkg -b dist Macast-v${VERSION}.deb
+echo -e "Package: mycast\nVersion: ${VERSION}\nArchitecture: amd64\nMaintainer: iSnolc\nDescription: DLNA Media Renderer\nDepends: mpv" > dist/DEBIAN/control
+echo -e "[Desktop Entry]\nName=Mycast\nComment=DLNA Media Renderer\nExec=/usr/bin/mycast\nIcon=/usr/share/icons/Mycast.png\nTerminal=false\nType=Application\nCategories=Video" > dist/usr/share/applications/mycast.desktop
+mv dist/Mycast dist/usr/bin/mycast
+cp mycast/assets/icon.png dist/usr/share/icons/Mycast.png
+dpkg -b dist Mycast-v${VERSION}.deb
 ```
 
 
@@ -125,9 +125,17 @@ docker run \
     pip install --no-use-pep517 --upgrade pyinstaller &&\
     pyinstaller --noconfirm -F -w \
       --additional-hooks-dir=. \
-      --add-data=".version:." \
-      --add-data="macast/xml/*:macast/xml" \
-      --add-data="i18n/zh_CN/LC_MESSAGES/*.mo:i18n/zh_CN/LC_MESSAGES" \
-      --add-data="assets/*:assets" \
-    Macast.py'
+      --add-data="mycast/.version:." \
+      --add-data="mycast/xml:mycast/xml" \
+      --add-data="i18n:i18n" \
+      --add-data="mycast/assets:mycast/assets" \
+    Mycast.py'
 ```
+
+## Configuration directory
+
+Open the active folder with **Setting → Open Config Directory**. Mycast stores settings in `mycast_setting.json` and writes logs to `mycast.log`.
+
+- Windows uses `%LOCALAPPDATA%\xfangfang\Mycast`.
+- macOS uses `~/Library/Application Support/Mycast`.
+- Linux uses `$XDG_CONFIG_HOME/Mycast` or `~/.config/Mycast` by default.

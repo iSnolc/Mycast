@@ -1,4 +1,4 @@
-# Macast Language File.
+# Mycast Language File.
 # Copyright (C) 2021 Macast
 # xfangfang <github.com/xfangfang>, 2021.
 #
@@ -66,8 +66,8 @@ msgstr "检查更新"
 msgid "Help"
 msgstr "帮助"
 
-msgid "Macast New Update {}"
-msgstr "Macast有新版本 {}"
+msgid "Mycast New Update {}"
+msgstr "Mycast有新版本 {}"
 
 msgid "You're up to date."
 msgstr "现在已经是最新版"
@@ -84,8 +84,8 @@ msgstr "运行在菜单栏"
 msgid "running at desktop panel"
 msgstr "运行在状态栏"
 
-msgid "Macast is hidden"
-msgstr "Macast进入后台"
+msgid "Mycast is hidden"
+msgstr "Mycast进入后台"
 
 msgid "Copy Video URI"
 msgstr "复制视频链接"
@@ -156,8 +156,8 @@ msgstr "请等待"
 msgid "Cannot start player"
 msgstr "无法启动播放器"
 
-msgid "You need move Macast.app to Applications folder."
-msgstr "你需要把Macast.app放置在系统应用文件夹下"
+msgid "You need move Mycast.app to Applications folder."
+msgstr "你需要把Mycast.app放置在系统应用文件夹下"
 
 msgid "Update"
 msgstr "更新"
@@ -169,7 +169,7 @@ msgid "Ok"
 msgstr "好的"
 
 msgid "Cannot access System Events"
-msgstr "请在 系统设置->隐私->自动化 完成Macast的授权"
+msgstr "请在 系统设置->隐私->自动化 完成Mycast的授权"
 
 msgid "Check for updates"
 msgstr "检查更新"

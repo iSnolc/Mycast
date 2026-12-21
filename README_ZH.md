@@ -1,8 +1,8 @@
-<img align="center" src="macast_slogan.png" alt="slogan" height="auto"/>
+<img align="center" src="mycast/assets/icon.png" alt="Mycast icon" width="128"/>
 
 # Mycast
 
-[![build](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml/badge.svg?branch=main)](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)
+[![build](https://github.com/iSnolc/Mycast/actions/workflows/build-mycast.yaml/badge.svg?branch=main)](https://github.com/iSnolc/Mycast/actions/workflows/build-mycast.yaml)
 [![release](https://img.shields.io/github/v/release/iSnolc/Mycast)](https://github.com/iSnolc/Mycast/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/iSnolc/Mycast/total)](https://github.com/iSnolc/Mycast/releases/latest)
 [![upstream](https://img.shields.io/badge/upstream-xfangfang%2FMacast-blue)](https://github.com/xfangfang/Macast)
@@ -22,10 +22,10 @@ Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一�
 
 - ### MacOS || Windows || Debian
 
-- ### 上游包管理
-  PyPI 上的 `macast` 包由上游项目维护；此 fork 的 Windows、macOS 和 Linux 安装包请从上方 **Mycast Releases** 下载。
+- ### 本地安装 Python 包
+  在 Mycast 仓库根目录运行 `python -m pip install .`，然后使用 `mycast-gui` 或 `mycast-cli` 启动。
 
-  请查看我们的wiki页面获取更多的包管理相关信息（如：aur）: [Macast/wiki/Installation#package-manager](https://github.com/xfangfang/Macast/wiki/Installation#package-manager)  
+  上游的包管理信息见[安装指南](https://github.com/xfangfang/Macast/wiki/Installation#package-manager)。
   Linux用户使用包管理器安装时运行可能会有问题，建议替换如下两个库为我修改过的库（分别负责`菜单显示`与`文本复制`）：
 
   ```shell
@@ -37,9 +37,9 @@ Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一�
 
 - ### 从源码构建或运行
 
-  构建请参阅: [Development](docs/Development.md) 和 [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)。推送到 `main` 或提交 PR 会自动构建各平台安装包；发布新版本时，先将 `macast/.version` 更新为版本号（例如 `0.8.1`），再推送匹配的 `v0.8.1` 标签，CI 会自动构建并创建 GitHub Release。
+  构建命令见[开发文档](docs/Development.md)和 [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-mycast.yaml)。推送到 `main` 或提交 PR 会构建各平台安装包。发布新版本时，更新 `mycast/.version` 并推送匹配标签，例如 `v0.8.2`。CI 会自动构建和发布。
   
-  运行只需要 clone 仓库，根据不同操作系统安装 requirements 文件中的依赖，并在项目根目录运行 `Macast.py`。
+  运行只需要 clone 仓库，根据不同操作系统安装 requirements 文件中的依赖，并在项目根目录运行 `Mycast.py`。
 
 
 
@@ -48,17 +48,19 @@ Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一�
 - **普通用户**  
   1. 打开应用后，**菜单栏 \ 状态栏 \ 任务栏** 会出现一个图标，这时你的设备就可以接收来自同一局域网的DLNA投放了。
 
+  首次启动时，Mycast 会将旧版设置和已安装的插件复制到新的配置目录。可通过 **设置 → 打开配置目录** 查看。
+
 - **进阶用户**  
-  1. 内置支持 MPV、VLC，以及 Windows 上的 PotPlayer，可在托盘菜单的 **Renderers** 中切换，无需安装播放器插件。Macast 会尝试自动查找播放器；如果未找到，可在 **Advanced Setting → Setting** 的 JSON 配置中为 `MPVPath`、`VLCPath` 或 `PotPlayerPath` 添加可执行文件路径（请保留原有配置项）。
-  2. VLC 和 PotPlayer 作为外部播放器启动。由于它们没有通过 Macast 插件接入统一控制接口，暂停、进度拖动、音量和播放状态可能无法与投屏设备同步；需要完整 DLNA 控制时建议使用 MPV renderer。
-  3. 仍可通过手动加载 [Macast 插件](https://gitee.com/xfangfang/Macast-plugins) 使用 IINA 等其他播放器，或适配私有 DLNA 协议。内置插件商店也可用于安装扩展。
+  1. 内置支持 MPV、VLC，以及 Windows 上的 PotPlayer，可在托盘菜单的 **Renderers** 中切换，无需安装播放器插件。Mycast 会尝试自动查找播放器；如果未找到，可在 **Advanced Setting → Setting** 的 JSON 配置中为 `MPVPath`、`VLCPath` 或 `PotPlayerPath` 添加可执行文件路径（请保留原有配置项）。
+  2. VLC 和 PotPlayer 作为外部播放器启动。由于它们没有通过 Mycast 插件接入统一控制接口，暂停、进度拖动、音量和播放状态可能无法与投屏设备同步；需要完整 DLNA 控制时建议使用 MPV renderer。
+  3. 仍可通过手动加载[上游插件](https://gitee.com/xfangfang/Macast-plugins)使用 IINA 等其他播放器，或适配私有 DLNA 协议。内置插件商店也可用于安装扩展。
   4. 修改 MPV 快捷键或其他参数，见：[#how-to-set-personal-configurations-to-mpv](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-set-personal-configurations-to-mpv)
 
 - **程序员**  
   1. 可以依照教程完成自己的脚本，快速地适配到你喜欢的播放器，或者增加一些新的功能插件，比如：边下边看，自动复制视频链接等等。教程和一些示例代码在：[Macast/wiki/Custom-Renderer](https://github.com/xfangfang/Macast/wiki/Custom-Renderer)  
   2. 也可以参考 [nirvana](https://github.com/xfangfang/Macast-plugins/tree/main/nirvana) 快速适配第三方魔改的DLNA协议。
 
-欢迎大家提交代码到[Macast插件](https://github.com/xfangfang/Macast-plugins)。  
+欢迎大家向[上游插件仓库](https://github.com/xfangfang/Macast-plugins)提交代码。
 **注意：不要轻易加载非官方仓库下载的插件，这里“插件”本身是可以运行在电脑上的任意代码，不建议加载非官方提供的插件。**
 
 
@@ -79,19 +81,19 @@ Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一�
 ## 出现问题的可能原因及解决办法（更详细内容见项目的wiki）
 
 0. 应用闪退  
-    大概率是由windows的hyper-v占用端口号导致的，建议修改hyper-v占用的端口号范围或修改本应用的启动端口号（[Macast配置文件位置](https://github.com/xfangfang/Macast/wiki/FAQ#where-is-the-configuration-file-located)）
-2. 无法搜索到Macast——被电脑防火墙拦截  
+    大概率是由windows的hyper-v占用端口号导致的，建议修改hyper-v占用的端口号范围或修改本应用的启动端口号（[Mycast 配置文件位置](docs/Development.md#configuration-directory)）
+2. 无法搜索到 Mycast，可能被电脑防火墙拦截\
     手机尝试访问 http://电脑ip:1068，如:192.168.1.123:1068 如果出现helloworld 等字样排除问题。  
     *具体端口号见应用菜单设置的第一项，如果没有则为默认的1068*
-2. 无法搜索到Macast——路由器问题  
+2. 无法搜索到 Mycast，可能是路由器问题\
     路由器需要开启UPnP，关闭ap隔离，确认固件正常（部分openwrt有可能有问题）
-4. 无法搜索到Macast——手机软件有问题  
+4. 无法搜索到 Mycast，可能是手机软件问题\
     可以重启软件或更换软件尝试，或向其他投屏接收端电视测试
     尝试在搜索页面等待久一点（最多1分钟如果搜不到那应该就是别的问题了）
     如操作系统为IOS，注意要开启软件的**本地网络发现**权限
-5. 无法搜索到Macast——网络问题  
+5. 无法搜索到 Mycast，可能是网络问题\
     请确定手机和电脑处在同一网段下，比如说：电脑连接光猫的网线，手机连接路由器wifi，这种情况大概率是不在同一网段的，可以查看手机和电脑的ip前缀是否相同。
-6. 无法搜索到Macast——其他未知问题  
+6. 无法搜索到 Mycast，其他原因\
     尝试在同一局域网手机投电视，如果可以正常投说明问题还是出在电脑端，继续检查电脑问题或查看如何报告bug
 
 ## 对于反馈问题的说明
@@ -109,21 +111,21 @@ Mycast 基于 [xfangfang/Macast](https://github.com/xfangfang/Macast)，是一�
   3. bug复现：如何复现bug与bug是否可以稳定复现
   4. 程序运行的log（复现问题时候的log）：  
     - windows下载debug版应用, 拖入cmd执行，复现问题后，关闭应用，ctrl-a全选复制：[download debug](https://github.com/iSnolc/Mycast/releases/latest)
-    - mac 终端输入：`/Applications/Macast.app/Contents/MacOS/Macast` 回车运行，复现问题后，关闭应用，复制log  
-    - linux 安装deb后，命令行运行 `macast` \\ 或直接从源码运行 \\ 或包管理安装后命令行运行 `macast-cli`，复现问题后，关闭应用，复制log  
+    - macOS 在终端运行 `/Applications/Mycast.app/Contents/MacOS/Mycast`，复现后关闭应用并复制日志。
+    - Linux 安装 deb 后运行 `mycast`，本地安装 Python 包后运行 `mycast-cli`。复现后关闭应用并复制日志。
 
 ## 用户反馈
 
 点击链接加入群聊【小方的软件工地】：[983730955](https://jq.qq.com/?_wv=1027&k=4ioK8gQs)
 
-当然也可以考虑捐赠 ~~获得贵宾售后服务（开玩笑）~~ 支持Macast和他的开发者们为了这个软件熬过的日日夜夜
+当然也可以考虑捐赠 ~~获得贵宾售后服务（开玩笑）~~ 支持Mycast和他的开发者们为了这个软件熬过的日日夜夜
 
 <img align="center" width="400" src="sponsorships.png" alt="sponsorships" height="auto"/>
 
 <img align="center" width="400" src="https://service-65diwogz-1252652631.bj.apigw.tencentcs.com/release/sponsor.svg" alt="sponsors" height="auto"/>
 
 ## 使用截图
-*如果系统设置为中文，Macast会自动切换中文界面*  
+*如果系统设置为中文，Mycast 会自动切换中文界面。*
 
 在投放视频或其他媒体文件后，可以点击应用图标复制媒体下载链接  
 <img align="center" width="400" src="https://gitee.com/xfangfang/xfangfang/raw/master/assets/img/macast/copy_uri.png" alt="copy_uri" height="auto"/>

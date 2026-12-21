@@ -9,10 +9,10 @@ import os
 import datetime
 from setuptools import setup
 
-APP = ['Macast.py']
+APP = ['Mycast.py']
 DATA_FILES = ['i18n']
 VERSION = "0.0.0"
-with open('macast/.version', 'r') as f:
+with open('mycast/.version', 'r') as f:
     VERSION = f.read().strip()
 copyright = 'Copyright {} xfangfang and the Macast contributors.'.format(datetime.datetime.now().year)
 OPTIONS = {
@@ -27,8 +27,8 @@ OPTIONS = {
         'CFBundleVersion': str(VERSION),
     },
     'excludes': ['PIL', 'tkinter'],
-    'packages': ['rumps', 'macast', 'macast_renderer'],
-    'iconfile': os.path.abspath('macast/assets/icon.icns')
+    'packages': ['rumps', 'mycast', 'mycast_renderer'],
+    'iconfile': os.path.abspath('mycast/assets/icon.icns')
 }
 
 setup(

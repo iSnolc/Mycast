@@ -1,11 +1,11 @@
 include *.md
-recursive-include macast .version
-recursive-include macast/xml *.xml
-recursive-include macast/xml *.html
-recursive-include macast/xml *.csv
-recursive-include macast/scripts *.lua
-recursive-include macast/assets *.png
-recursive-include macast/assets *.icns
-recursive-include macast/assets *.ico
-recursive-include macast/assets *.js
-recursive-include macast/assets *.css
+recursive-include mycast .version
+recursive-include mycast/xml *.xml
+recursive-include mycast/xml *.html
+recursive-include mycast/xml *.csv
+recursive-include mycast/scripts *.lua
+recursive-include mycast/assets *.png
+recursive-include mycast/assets *.icns
+recursive-include mycast/assets *.ico
+recursive-include mycast/assets *.js
+recursive-include mycast/assets *.css

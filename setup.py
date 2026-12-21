@@ -8,7 +8,7 @@ import sys
 from setuptools import setup, find_packages
 
 VERSION = "0.0.0"
-with open('macast/.version', 'r') as f:
+with open('mycast/.version', 'r') as f:
     VERSION = f.read().strip()
 LONG_DESCRIPTION = ""
 with open('README.md', 'r', encoding='utf-8') as f:
@@ -31,7 +31,7 @@ else:
                 "pyperclip @ git+https://github.com/xfangfang/pyperclip.git"]
 
 setup(
-    name="macast",
+    name="mycast",
     version=VERSION,
     author="xfangfang",
     author_email="xfangfang@126.com",
@@ -59,8 +59,8 @@ setup(
     include_package_data=True,
     entry_points={
         'console_scripts': [
-            'macast-cli = macast.macast:cli',
-            'macast-gui = macast.macast:gui'
+            'mycast-cli = mycast.mycast:cli',
+            'mycast-gui = mycast.mycast:gui'
         ]
     },
     python_requires=">=3.6",

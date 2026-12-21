@@ -1,8 +1,8 @@
-<img align="center" src="macast_slogan.png" alt="slogan" height="auto"/>
+<img align="center" src="mycast/assets/icon.png" alt="Mycast icon" width="128"/>
 
 # Mycast
 
-[![build](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml/badge.svg?branch=main)](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml)
+[![build](https://github.com/iSnolc/Mycast/actions/workflows/build-mycast.yaml/badge.svg?branch=main)](https://github.com/iSnolc/Mycast/actions/workflows/build-mycast.yaml)
 [![release](https://img.shields.io/github/v/release/iSnolc/Mycast)](https://github.com/iSnolc/Mycast/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/iSnolc/Mycast/total)](https://github.com/iSnolc/Mycast/releases/latest)
 [![upstream](https://img.shields.io/badge/upstream-xfangfang%2FMacast-blue)](https://github.com/xfangfang/Macast)
@@ -22,13 +22,13 @@ Mycast is a cross-platform menu-bar application based on [xfangfang/Macast](http
 
   Upstream releases are available at [xfangfang/Macast](https://github.com/xfangfang/Macast/releases).
 
-- ### Upstream package manager
+- ### Install the Python package from a checkout
 
-  The `macast` package on PyPI is maintained by the upstream project. For Mycast installers, use the **Mycast Releases** link above.
+  Run `python -m pip install .` from the Mycast repository, then start `mycast-gui` or `mycast-cli`.
 
 - ### Build from source
 
-  Please refer to: [Development](docs/Development.md) and [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-macast.yaml). Pushes to `main` and pull requests run cross-platform builds. To publish a release, update `macast/.version` (for example, to `0.8.1`), create the matching `v0.8.1` tag, and push it; CI builds the installers and publishes a GitHub Release automatically.
+  See [Development](docs/Development.md) and [Mycast GitHub Actions](https://github.com/iSnolc/Mycast/actions/workflows/build-mycast.yaml). Pushes to `main` and pull requests run cross-platform builds. To publish a release, update `mycast/.version` and push the matching tag, such as `v0.8.2`. CI builds the packages and publishes a GitHub Release.
 
 
 ## Usage
@@ -36,10 +36,12 @@ Mycast is a cross-platform menu-bar application based on [xfangfang/Macast](http
 - **For ordinary users**  
 After opening Mycast, a small icon appears in the **menubar** / **taskbar** / **desktop panel**, then you can push your media files from a local DLNA client to your computer.
 
+On first launch, Mycast copies settings and installed plugins from a previous installation into the Mycast configuration folder. You can open this folder from **Setting → Open Config Directory**.
+
 - **For advanced users**  
   1. MPV, VLC, and PotPlayer on Windows are built-in renderers and can be selected from **Renderers** in the tray menu without installing a player plugin. Mycast attempts to detect installed players automatically. If needed, add `MPVPath`, `VLCPath`, or `PotPlayerPath` to the existing JSON in **Advanced Setting → Setting** with the executable path.
-  For more information about upstream plugins, see the [Macast third-party player FAQ](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-use-third-party-player-plug-in).
-  2. VLC and PotPlayer are launched as external players and do not share a unified control interface with Macast. Pause, seeking, volume, and playback status may not stay synchronized with the casting device; use the MPV renderer for full DLNA control.
+  For more information about upstream plugins, see the [upstream third-party player FAQ](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-use-third-party-player-plug-in).
+  2. VLC and PotPlayer are launched as external players and do not share a unified control interface with Mycast. Pause, seeking, volume, and playback status may not stay synchronized with the casting device; use the MPV renderer for full DLNA control.
   3. You can still load [Macast-plugins](https://github.com/xfangfang/Macast-plugins) for other players such as IINA or custom DLNA protocols. See: [third-party player plugin FAQ](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-use-third-party-player-plug-in).
   4. You can modify the shortcut keys or configuration of the default MPV player; see: [#how-to-set-personal-configurations-to-mpv](https://github.com/xfangfang/Macast/wiki/FAQ#how-to-set-personal-configurations-to-mpv)
 

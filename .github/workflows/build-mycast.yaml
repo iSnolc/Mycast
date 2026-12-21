@@ -32,16 +32,16 @@ jobs:
           python-version: '3.11'
 
       - name: Compile Python sources
-        run: python -m compileall -q Macast.py macast macast_renderer
+        run: python -m compileall -q Mycast.py mycast mycast_renderer
 
       - name: Validate release tag
         if: startsWith(github.ref, 'refs/tags/')
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          VERSION="$(tr -d '\r\n' < macast/.version)"
+          VERSION="$(tr -d '\r\n' < mycast/.version)"
           if [ "$RELEASE_TAG" != "v$VERSION" ]; then
-            echo "Release tag $RELEASE_TAG does not match macast/.version (v$VERSION)."
+            echo "Release tag $RELEASE_TAG does not match mycast/.version (v$VERSION)."
             exit 1
           fi
 
@@ -84,36 +84,36 @@ jobs:
         run: |
           Get-ChildItem i18n -Directory | ForEach-Object {
             $localePath = Join-Path $_.FullName 'LC_MESSAGES'
-            & 'gettext/bin/msgfmt.exe' -o (Join-Path $localePath 'macast.mo') (Join-Path $localePath 'macast.po')
+            & 'gettext/bin/msgfmt.exe' -o (Join-Path $localePath 'mycast.mo') (Join-Path $localePath 'mycast.po')
             if ($LASTEXITCODE -ne 0) { throw "Failed to compile translation for $($_.Name)" }
           }
 
       - name: Build executables
         shell: pwsh
         run: |
-          $version = (Get-Content 'macast/.version' -Raw).Trim()
-          pyinstaller --noconfirm -F -w --name Macast --additional-hooks-dir=. --hidden-import win32api --hidden-import win32con --add-data 'macast/.version;.' --add-data 'macast/xml;macast/xml' --add-data 'macast/assets;macast/assets' --add-data 'i18n;i18n' --add-binary 'bin/mpv.exe;bin' --icon 'macast/assets/icon.ico' Macast.py
+          $version = (Get-Content 'mycast/.version' -Raw).Trim()
+          pyinstaller --noconfirm -F -w --name Mycast --additional-hooks-dir=. --hidden-import win32api --hidden-import win32con --add-data 'mycast/.version;.' --add-data 'mycast/xml;mycast/xml' --add-data 'mycast/assets;mycast/assets' --add-data 'i18n;i18n' --add-binary 'bin/mpv.exe;bin' --icon 'mycast/assets/icon.ico' Mycast.py
           if ($LASTEXITCODE -ne 0) { throw 'Windows GUI build failed' }
-          Copy-Item 'dist/Macast.exe' "Macast-Windows-v$version.exe"
-          pyinstaller --noconfirm -F --name Macast --additional-hooks-dir=. --hidden-import win32api --hidden-import win32con --add-data 'macast/.version;.' --add-data 'macast/xml;macast/xml' --add-data 'macast/assets;macast/assets' --add-data 'i18n;i18n' --add-binary 'bin/mpv.exe;bin' --icon 'macast/assets/icon.ico' Macast.py
+          Copy-Item 'dist/Mycast.exe' "Mycast-Windows-v$version.exe"
+          pyinstaller --noconfirm -F --name Mycast --additional-hooks-dir=. --hidden-import win32api --hidden-import win32con --add-data 'mycast/.version;.' --add-data 'mycast/xml;mycast/xml' --add-data 'mycast/assets;mycast/assets' --add-data 'i18n;i18n' --add-binary 'bin/mpv.exe;bin' --icon 'mycast/assets/icon.ico' Mycast.py
           if ($LASTEXITCODE -ne 0) { throw 'Windows debug build failed' }
-          Copy-Item 'dist/Macast.exe' "Macast-Windows-v$version-debug.exe"
+          Copy-Item 'dist/Mycast.exe' "Mycast-Windows-v$version-debug.exe"
 
       - name: Smoke test packaged Windows executable
         shell: pwsh
         run: |
           $stdout = Join-Path $env:RUNNER_TEMP 'mycast-smoke.stdout.log'
           $stderr = Join-Path $env:RUNNER_TEMP 'mycast-smoke.stderr.log'
-          $process = Start-Process -FilePath 'dist/Macast.exe' -PassThru -NoNewWindow `
+          $process = Start-Process -FilePath 'dist/Mycast.exe' -PassThru -NoNewWindow `
             -RedirectStandardOutput $stdout -RedirectStandardError $stderr
           try {
             if ($process.WaitForExit(20000)) {
               $output = @()
               if (Test-Path $stdout) { $output += Get-Content $stdout -Raw }
               if (Test-Path $stderr) { $output += Get-Content $stderr -Raw }
-              throw "Packaged Macast exited during startup (code $($process.ExitCode)).`n$($output -join "`n")"
+              throw "Packaged Mycast exited during startup (code $($process.ExitCode)).`n$($output -join "`n")"
             }
-            Write-Host 'Packaged Macast stayed alive for 20 seconds.'
+            Write-Host 'Packaged Mycast stayed alive for 20 seconds.'
           }
           finally {
             if (-not $process.HasExited) {
@@ -127,7 +127,7 @@ jobs:
         with:
           name: windows-release
           path: |
-            Macast-Windows-v*.exe
+            Mycast-Windows-v*.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -157,31 +157,31 @@ jobs:
           curl --fail --location --retry 3 'https://laboratory.stolendata.net/~djinn/mpv_osx/mpv-latest.tar.gz' --output mpv-latest.tar.gz
           tar --strip-components 2 -C bin -xzvf mpv-latest.tar.gz mpv.app/Contents/MacOS
           for file in i18n/*; do
-            msgfmt -o "$file/LC_MESSAGES/macast.mo" "$file/LC_MESSAGES/macast.po"
+            msgfmt -o "$file/LC_MESSAGES/mycast.mo" "$file/LC_MESSAGES/mycast.po"
           done
 
       - name: Build application and disk image
         run: |
-          VERSION="$(tr -d '\r\n' < macast/.version)"
+          VERSION="$(tr -d '\r\n' < mycast/.version)"
           python setup_py2app.py py2app --arch=x86_64
-          cp -R bin dist/Macast.app/Contents/Resources/
+          cp -R bin dist/Mycast.app/Contents/Resources/
           mkdir -p dist/dmg-root
-          cp -R dist/Macast.app dist/dmg-root/
+          cp -R dist/Mycast.app dist/dmg-root/
           create-dmg \
             --window-pos 200 120 \
             --window-size 800 400 \
             --icon-size 100 \
-            --icon 'Macast.app' 200 190 \
-            --hide-extension 'Macast.app' \
+            --icon 'Mycast.app' 200 190 \
+            --hide-extension 'Mycast.app' \
             --app-drop-link 600 185 \
-            --volname "Macast-v${VERSION} Installer" \
-            "Macast-MacOS-v${VERSION}.dmg" dist/dmg-root/
+            --volname "Mycast-v${VERSION} Installer" \
+            "Mycast-MacOS-v${VERSION}.dmg" dist/dmg-root/
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: macos-release
-          path: Macast-MacOS-v*.dmg
+          path: Mycast-MacOS-v*.dmg
           if-no-files-found: error
           retention-days: 7
 
@@ -208,50 +208,50 @@ jobs:
       - name: Compile translations
         run: |
           for file in i18n/*; do
-            msgfmt -o "$file/LC_MESSAGES/macast.mo" "$file/LC_MESSAGES/macast.po"
+            msgfmt -o "$file/LC_MESSAGES/mycast.mo" "$file/LC_MESSAGES/mycast.po"
           done
 
       - name: Build application and Debian package
         run: |
-          VERSION="$(tr -d '\r\n' < macast/.version)"
-          pyinstaller --noconfirm -F -w --name Macast \
+          VERSION="$(tr -d '\r\n' < mycast/.version)"
+          pyinstaller --noconfirm -F -w --name Mycast \
             --additional-hooks-dir=. \
-            --add-data='macast/.version:.' \
-            --add-data='macast/xml:macast/xml' \
-            --add-data='macast/assets:macast/assets' \
+            --add-data='mycast/.version:.' \
+            --add-data='mycast/xml:mycast/xml' \
+            --add-data='mycast/assets:mycast/assets' \
             --add-data='i18n:i18n' \
             --exclude-module=tkinter \
             --distpath=app \
-            Macast.py
-          cp app/Macast "Macast-Linux-v${VERSION}-amd64"
+            Mycast.py
+          cp app/Mycast "Mycast-Linux-v${VERSION}-amd64"
           mkdir -p package/DEBIAN package/usr/bin package/usr/share/applications package/usr/share/icons
           cat > package/DEBIAN/control <<EOF
-          Package: macast
+          Package: mycast
           Version: ${VERSION}
           Architecture: amd64
           Maintainer: iSnolc
           Description: DLNA Media Renderer
           Depends: mpv
           EOF
-          cat > package/usr/share/applications/macast.desktop <<'EOF'
+          cat > package/usr/share/applications/mycast.desktop <<'EOF'
           [Desktop Entry]
-          Name=Macast
+          Name=Mycast
           Comment=DLNA Media Renderer
-          Exec=/usr/bin/macast
-          Icon=/usr/share/icons/Macast.png
+          Exec=/usr/bin/mycast
+          Icon=/usr/share/icons/Mycast.png
           Terminal=false
           Type=Application
           Categories=AudioVideo;Video;
           EOF
-          install -m 755 app/Macast package/usr/bin/macast
-          install -m 644 macast/assets/icon.png package/usr/share/icons/Macast.png
-          dpkg-deb --build package "Macast-Linux-v${VERSION}-amd64.deb"
+          install -m 755 app/Mycast package/usr/bin/mycast
+          install -m 644 mycast/assets/icon.png package/usr/share/icons/Mycast.png
+          dpkg-deb --build package "Mycast-Linux-v${VERSION}-amd64.deb"
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
           name: linux-release
-          path: Macast-Linux-v*-amd64*
+          path: Mycast-Linux-v*-amd64*
           if-no-files-found: error
           retention-days: 7
 
@@ -276,7 +276,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: Macast ${{ github.ref_name }}
+          name: Mycast ${{ github.ref_name }}
           generate_release_notes: true
           files: release-assets/*
           fail_on_unmatched_files: true

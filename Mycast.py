@@ -4,10 +4,10 @@ import os
 import sys
 import gettext
 import logging
-from macast import Setting, SETTING_DIR
-from macast.macast import gui
+from mycast import Setting, SETTING_DIR
+from mycast.mycast import gui
 
-logger = logging.getLogger("Macast")
+logger = logging.getLogger("Mycast")
 logger.setLevel(logging.DEBUG)
 
 
@@ -32,21 +32,21 @@ def set_mpv_default_path():
 def get_lang():
     locale = Setting.get_locale()
     i18n_path = get_base_path('i18n')
-    if not os.path.exists(os.path.join(i18n_path, locale, 'LC_MESSAGES', 'macast.mo')):
+    if not os.path.exists(os.path.join(i18n_path, locale, 'LC_MESSAGES', 'mycast.mo')):
         locale = locale.split("_")[0]
-    logger.error("Macast Loading Language: {}".format(locale))
+    logger.error("Mycast Loading Language: {}".format(locale))
     try:
-        lang = gettext.translation('macast', localedir=i18n_path, languages=[locale])
+        lang = gettext.translation('mycast', localedir=i18n_path, languages=[locale])
         lang.install()
     except Exception:
         import builtins
         builtins.__dict__['_'] = gettext.gettext
-        logger.error("Macast Loading Default Language en_US")
+        logger.error("Mycast Loading Default Language en_US")
 
 
 def clear_env():
     # todo clear pyinstaller file on start
-    log_path = os.path.join(SETTING_DIR, 'macast.log')
+    log_path = os.path.join(SETTING_DIR, 'mycast.log')
     try:
         os.remove(log_path)
     except:

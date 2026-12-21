@@ -52,7 +52,7 @@ class Renderer:
 
     # If you want to write a new renderer adapted to another video player,
     # please rewrite the following methods to control the video player you use.
-    # For details, please refer to macast_renderer/mpv.py:MPVRender
+    # For details, please refer to mycast_renderer/mpv.py:MPVRender
 
     def set_media_stop(self):
         pass

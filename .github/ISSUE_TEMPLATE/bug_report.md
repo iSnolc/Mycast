@@ -24,23 +24,23 @@ assignees: ''
 
 ## Log
 
-Starting Macast from terminal to get logs.
+Starting Mycast from terminal to get logs.
 
 ### MacOS
 
 run this in your terminal:
 ```
-/Applications/Macast.app/Contents/MacOS/Macast
+/Applications/Mycast.app/Contents/MacOS/Mycast
 ```
 
 ### Windows
 
-download debug version of this application: [Download link](https://github.com/xfangfang/Macast/releases/latest)
+Download the Mycast debug build from the [latest release](https://github.com/iSnolc/Mycast/releases/latest).
 
 ### Linux
 
 ```
-python Macast.py
+python Mycast.py
 ```
 
 ### PasteBoard

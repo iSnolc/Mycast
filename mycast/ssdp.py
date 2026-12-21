@@ -140,7 +140,7 @@ class SSDPServer:
             self.sock.bind(('0.0.0.0', SSDP_PORT))
         except Exception as e:
             logger.error(e)
-            cherrypy.engine.publish("app_notify", "Macast", "SSDP Can't start")
+            cherrypy.engine.publish("app_notify", "Mycast", "SSDP Can't start")
             threading.Thread(target=lambda: Setting.stop_service(), name="SSDP_STOP_THREAD").start()
             return
         self.sock.settimeout(1)

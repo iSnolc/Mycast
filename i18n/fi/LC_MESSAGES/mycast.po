@@ -1,4 +1,4 @@
-# Macast kielitiedosto.
+# Mycast kielitiedosto.
 # Tekijänoikeus (C) 2021 Macast
 # xfangfang <github.com/xfangfang>, 2021.
 #
@@ -60,8 +60,8 @@ msgstr "Tarkista onko päivityksiä saatavilla"
 msgid "Help"
 msgstr "Apua"
 
-msgid "Macast New Update {}"
-msgstr "Uusi Macast-päivitys {}"
+msgid "Mycast New Update {}"
+msgstr "Uusi Mycast-päivitys {}"
 
 msgid "You're up to date."
 msgstr "Olet uusimmassa ohjelmaversiossa"
@@ -78,8 +78,8 @@ msgstr "ajetaan valikkopalkissa"
 msgid "running at desktop panel"
 msgstr "ajetaan työpöytäpaneelissa"
 
-msgid "Macast is hidden"
-msgstr "Macast on piilotettuna"
+msgid "Mycast is hidden"
+msgstr "Mycast on piilotettuna"
 
 msgid "Copy Video URI"
 msgstr "Jäljennä videon URI-osoite"
@@ -144,8 +144,8 @@ msgstr "odota"
 msgid "Cannot start player"
 msgstr "Toistinta ei saaatu avattua"
 
-msgid "You need move Macast.app to Applications folder."
-msgstr "Sinun täytyy siirtää Macast.app Ohjelmisto-kansioon"
+msgid "You need move Mycast.app to Applications folder."
+msgstr "Sinun täytyy siirtää Mycast.app Ohjelmisto-kansioon"
 
 msgid "Update"
 msgstr "Päivitä"

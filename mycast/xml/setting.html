@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Macast</title>
+    <title>Mycast</title>
 
     <script src="/assets/vue@2.6.14.js"></script>
     <script src="/assets/vue-resource@1.5.3.js"></script>
     <script src="/assets/element-ui@2.15.7.js"></script>
-    <link rel="shortcut icon" type="image/x-icon" href="/assets/icon.png">
+    <link rel="icon" type="image/png" href="/assets/icon.png">
     <link href="https://fonts.font.im/css?family=Noto+Sans" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="/assets/element-ui@2.15.7.css">
 </head>
@@ -17,16 +17,16 @@
 <div id="app">
     <el-tabs v-model="activeIndex" @tab-click="handleSelect">
         <el-tab-pane label="Plugin" name="1">
-            <div class="macast-plugins">
-                <macast-plugin v-for="item in plugins" :key="item.renderer"
+            <div class="mycast-plugins">
+                <mycast-plugin v-for="item in plugins" :key="item.renderer"
                                :item="item" v-on:refresh_plugin="refresh_plugin">
-                </macast-plugin>
+                </mycast-plugin>
                 <p v-if="loading">loading</p>
             </div>
             <a :href="this.repo_url" target="_blank">
                 <el-tooltip class="item" effect="dark" content="Find more information at plugins repo."
                             placement="top-end">
-                    <el-button class="macast-plugin-repo" icon="el-icon-search" circle>
+                    <el-button class="mycast-plugin-repo" icon="el-icon-search" circle>
                     </el-button>
                 </el-tooltip>
             </a>
@@ -36,13 +36,13 @@
                 <el-input
                         type="textarea"
                         :autosize="{ minRows: 2, maxRows: 20}"
-                        placeholder="Macast launch parameters"
+                        placeholder="Mycast launch parameters"
                         v-model="textarea">
                 </el-input>
                 <p>Built-in renderers: MPV, VLC, and PotPlayer (Windows). Player paths are detected automatically when possible. To set a custom executable path, add one or more of these keys to the existing JSON settings: <code>MPVPath</code>, <code>VLCPath</code>, <code>PotPlayerPath</code>.</p>
                 <p>VLC and PotPlayer are launched as external players. Pause, seek, volume, and playback status may not be synchronized with the casting device.</p>
 
-                <el-tooltip class="item" effect="dark" content="Macast will be restarted" placement="right">
+                <el-tooltip class="item" effect="dark" content="Mycast will be restarted" placement="right">
                     <el-button :loading="connecting" :disabled="!is_json" v-on:click="save" round
                                style="margin-top: 10px">Save
                     </el-button>
@@ -53,12 +53,12 @@
         <el-tab-pane label="Log" name="3">
             <span>This page does not display all logs. If you want to view all logs, please run from the source code or refer to </span>
             <el-link type="primary"
-                     href="https://github.com/xfangfang/Macast/blob/main/.github/ISSUE_TEMPLATE/bug_report.md"
+                     href="https://github.com/iSnolc/Mycast/blob/main/.github/ISSUE_TEMPLATE/bug_report.md"
                      target="_blank">this instruction.
             </el-link>
             <br/>
             <br/>
-            <span v-html="macast_log"></span>
+            <span v-html="mycast_log"></span>
         </el-tab-pane>
         <el-tab-pane label="Help" name="4">
 
@@ -67,12 +67,12 @@
             <el-link type="primary"
                      href="https://github.com/xfangfang/Macast/wiki/FAQ"
                      target="_blank">This document may not be the latest
-                version. Please visit the Macast Wiki for the latest document.
+                version. Please visit the upstream wiki for the latest document.
             </el-link>
 
-            <p>Macast is still in the early stage of development, so it may not be available on your device. In
+            <p>Mycast is still in the early stage of development, so it may not be available on your device. In
                 this case, please try the
-                <el-link type="primary" href='https://github.com/xfangfang/Macast/actions'>beta version</el-link>
+                <el-link type="primary" href='https://github.com/iSnolc/Mycast/releases/latest'>latest release</el-link>
                 or
                 submit a
                 <el-link type="primary" href='https://github.com/xfangfang/Macast/issues/new/choose'>issue</el-link>
@@ -84,18 +84,18 @@
                 local DLNA client to your computer.<br/>
             </p>
             <h2>How to use built-in players</h2>
-            <p>Choose <strong>MPV</strong>, <strong>VLC</strong>, or (on Windows) <strong>PotPlayer</strong> from <code>Renderers</code> in the tray menu. No renderer plugin is needed. Macast detects common install locations and PATH entries automatically. To set a custom executable, add <code>MPVPath</code>, <code>VLCPath</code>, or <code>PotPlayerPath</code> to the existing JSON in this Setting tab, then save and restart.</p>
+            <p>Choose <strong>MPV</strong>, <strong>VLC</strong>, or (on Windows) <strong>PotPlayer</strong> from <code>Renderers</code> in the tray menu. No renderer plugin is needed. Mycast detects common install locations and PATH entries automatically. To set a custom executable, add <code>MPVPath</code>, <code>VLCPath</code>, or <code>PotPlayerPath</code> to the existing JSON in this Setting tab, then save and restart.</p>
             <p>VLC and PotPlayer are external players, so pause, seeking, volume, and playback status may not stay synchronized with the casting device. Use MPV for full DLNA control.</p>
-            <h2 id='how-to-use-third-party-player-plug-inmacast--v06'>How to use other third-party player plugins</h2>
+            <h2 id='how-to-use-third-party-player-plug-inmycast--v06'>How to use other third-party player plugins</h2>
             <ol start=''>
                 <li>Download the plugin you want from
                     <el-link type="primary" href='https://github.com/xfangfang/Macast-plugins'>
                         xfangfang/Macast-plugins
                     </el-link>
                 </li>
-                <li>Open the Macast, and click <code>Open Config Directory</code> in the setting menu</li>
+                <li>Open the Mycast, and click <code>Open Config Directory</code> in the setting menu</li>
                 <li>put <strong>[some plugin].py</strong> in renderer directory</li>
-                <li>Restart Macast and choose the plugins you want</li>
+                <li>Restart Mycast and choose the plugins you want</li>
 
             </ol>
             <p> if you can&#39;t find any plugin you want, check
@@ -105,30 +105,30 @@
                 to learn how to write a
                 custom renderer plug-in, and feel welcome to open a pull requests.
             </p>
-            <h2 id='unable-to-find-macast-from-your-dlna-client'>Unable to find Macast from your DLNA client</h2>
+            <h2 id='unable-to-find-mycast-from-your-dlna-client'>Unable to find Mycast from your DLNA client</h2>
             <ul>
-                <li>Check whether your firewall blocks Macast. <br/>A simple way to check firewall is to access the port
-                    opened by Macast from other devices (the default is 1068, and you can find in the settings menu)
+                <li>Check whether your firewall blocks Mycast. <br/>A simple way to check firewall is to access the port
+                    opened by Mycast from other devices (the default is 1068, and you can find in the settings menu)
                 </li>
                 <li>Check your router.<br/>You should open UPnP and close AP Isolation.</li>
                 <li>Software problems.<br/>If you are using an iOS device, please make sure that the app&#39;s
                     permission to <strong>find and connect to devices on your local network</strong> is turned on. <br/>And
-                    on some application, you need to wait more than 30s to find Macast. Please wait patiently.
+                    on some application, you need to wait more than 30s to find Mycast. Please wait patiently.
                 </li>
                 <li>UDP multicast problem.<br/>It is said that Windows and some routers will have adaptation problems,
                     resulting in the failure of Windows to join multicast. In this case, You need to modify the windows
                     registry to force IGMP version to v2.
                 </li>
-                <li>Multiple network cards or complex network conditions. <br/>Ensure that Macast can be used under the
+                <li>Multiple network cards or complex network conditions. <br/>Ensure that Mycast can be used under the
                     condition of single network card and the same LAN with your DLNA client, solutions for more complex
                     situations are still working in progress.
                 </li>
 
             </ul>
             <h2 id='crash-at-startup'>Crash at startup</h2>
-            <p> Macast opens port 1068 by default. When there is a port conflict on your computer, the application will
+            <p> Mycast opens port 1068 by default. When there is a port conflict on your computer, the application will
                 crash. Please set the application port manually.
-                , then Macast will load the ports you specify from the configuration file.</p>
+                , then Mycast will load the ports you specify from the configuration file.</p>
             <h2 id='unable-to-close-or-unresponsive'>Unable to close or unresponsive</h2>
             <p> When a third-party player plug-in is used, the plug-in usually needs to open more threads or processes,
                 resulting in a non response problem when the application exits, which is usually caused by the plug-in
@@ -145,22 +145,22 @@
                     <tbody>
                     <tr>
                         <td>MacOS</td>
-                        <td><code>$HOME/Library/Application\ Support/Macast/</code></td>
+                        <td><code>$HOME/Library/Application\ Support/Mycast/</code></td>
                     </tr>
                     <tr>
                         <td>Linux</td>
-                        <td><code>$HOME/.config/Macast</code></td>
+                        <td><code>$HOME/.config/Mycast</code></td>
                     </tr>
                     <tr>
                         <td>Windows</td>
-                        <td><code>%HOMEPATH%\AppData\Local\xfangfang\Macast</code></td>
+                        <td><code>%HOMEPATH%\AppData\Local\xfangfang\Mycast</code></td>
                     </tr>
                     </tbody>
                 </table>
             </figure>
             <h2 id='language-support'>Language support</h2>
             <p>check the shell command in
-                <el-link type="primary" href='https://github.com/xfangfang/Macast/blob/main/docs/i18n.md'>docs/i18n.md
+                <el-link type="primary" href='https://github.com/iSnolc/Mycast/blob/main/docs/i18n.md'>docs/i18n.md
                 </el-link>
                 ,
                 feel free to open a pull requests.
@@ -221,24 +221,24 @@
 <script type="text/x-template" id="plugin">
     <el-card class="box-card" shadow="hover">
         <div slot="header" class="clearfix">
-            <span class="macast-plugin-name">{{ item.title }} </span>
+            <span class="mycast-plugin-name">{{ item.title }} </span>
             <br/>
-            <div class="macast-plugin-header">
+            <div class="mycast-plugin-header">
                 <span>{{ item.platform }}</span>
                 <el-tag size="small" :type="item.version_tag_type" effect="plain">{{ item.version_tag }}</el-tag>
             </div>
         </div>
-        <div class="macast-plugin-content">{{ item.desc }}</div>
+        <div class="mycast-plugin-content">{{ item.desc }}</div>
 
-        <div class="macast-plugin-footer">
-            <div class="macast-plugin-avatar">
+        <div class="mycast-plugin-footer">
+            <div class="mycast-plugin-avatar">
                 <el-avatar size="small" :src="circleUrl"></el-avatar>
-                <span class="macast-plugin-author">{{ item.author ? item.author : "Macast"  }}</span>
+                <span class="mycast-plugin-author">{{ item.author ? item.author : "Mycast"  }}</span>
             </div>
             <el-tooltip class="item" effect="dark" :content="item.hint" placement="top">
                 <el-button
                         :disabled="!item.available"
-                        class="macast-plugin-install"
+                        class="mycast-plugin-install"
                         v-if="item.need_update"
                         :type="item.version_tag_type"
                         round
@@ -253,7 +253,7 @@
 
 <script type="text/javascript">
     const NotFound = {template: '<p>Page not found</p>'}
-    Vue.component('macast-plugin', {
+    Vue.component('mycast-plugin', {
         template: '#plugin',
         props: ['item', 'update'],
         data() {
@@ -301,7 +301,7 @@
             plugins: [],
             repo_url: '',
             platform: '',
-            macast_version: 0,
+            mycast_version: 0,
             refresh_interval_id: 0,
 
 
@@ -313,7 +313,7 @@
             DLNA_FriendlyName: "",
 
             //log
-            macast_log: ''
+            mycast_log: ''
 
         },
         mounted() {
@@ -355,9 +355,9 @@
                 let url = '/api?query=log';
                 this.$http.get(url).then(res => {
                     let logs = res.data.logs.replace(new RegExp("\n", "gm"), '<br/>')
-                    this.macast_log = logs;
+                    this.mycast_log = logs;
                 }).catch(err => {
-                    this.$message.error('Error connecting to Macast');
+                    this.$message.error('Error connecting to Mycast');
                 });
             },
             async handleSelect(tab, event) {
@@ -389,7 +389,7 @@
             async set_history(page_name) {
                 this.activeIndex = page_name;
                 if (!!(window.history && history.pushState)) {
-                    history.pushState({page: page_name}, 'Macast', `?page=${page_name}`)
+                    history.pushState({page: page_name}, 'Mycast', `?page=${page_name}`)
                 }
             },
             async load_repo_plugin() {
@@ -411,7 +411,7 @@
                 let url = '/api?query=plugin-info'
                 return this.$http.get(url).then(res => {
                     console.log(res.data)
-                    this.macast_version = res.data.macast_version;
+                    this.mycast_version = res.data.version;
                     this.platform = res.data.platform;
                     this.local_plugins = res.data.plugins;
                     this.plugins = []
@@ -421,7 +421,7 @@
                     return true;
                 }).catch(err => {
                     console.log(err)
-                    this.$message.error('Error connecting to Macast');
+                    this.$message.error('Error connecting to Mycast');
                     return false;
                 })
             },
@@ -436,7 +436,7 @@
                     return true;
                 }).catch(err => {
                     console.log(err)
-                    this.$message.error('Error connecting to Macast');
+                    this.$message.error('Error connecting to Mycast');
                     return false;
                 })
             },
@@ -449,7 +449,7 @@
                     console.log(res)
                 }).catch(err => {
                     console.log(err)
-                    this.$message.error('Error connecting to Macast');
+                    this.$message.error('Error connecting to Mycast');
                 })
                 this.connecting = true;
                 this.interval_id = setInterval(
@@ -461,7 +461,7 @@
                             this.connecting = false;
                             this.$notify({
                                 title: 'Success',
-                                message: 'Macast restart',
+                                message: 'Mycast restart',
                                 duration: 0
                             });
                         }
@@ -500,7 +500,7 @@
                         }, 1000)
                 }).catch(err => {
                     console.log(err)
-                    this.$message.error('Error connecting to Macast');
+                    this.$message.error('Error connecting to Mycast');
                     loading.close();
                 })
             },
@@ -522,7 +522,7 @@
                         protocol: p.protocol,
                         need_update: false, // 是否需要更新
                         plugin_type: p.default ? 'default' : 'local', // 插件类型：默认插件、本地插件（有无更新）、在线插件（是否适配当前系统）
-                        hint: 'Macast will be restarted',
+                        hint: 'Mycast will be restarted',
                         button_text: 'Update',
                         url: ''
                     }
@@ -564,7 +564,7 @@
                             protocol: p.protocol,
                             need_update: true,
                             plugin_type: 'repo',
-                            hint: 'Macast will be restarted',
+                            hint: 'Mycast will be restarted',
                             button_text: 'Install',
                             url: p.url
                         }
@@ -588,49 +588,49 @@
     }
 
     /*plugin style*/
-    .macast-plugins {
+    .mycast-plugins {
         display: flex;
         flex-wrap: wrap;
     }
 
-    .macast-plugin-name {
+    .mycast-plugin-name {
         font-weight: bolder;
         font-size: x-large;
     }
 
-    .macast-plugin-content {
+    .mycast-plugin-content {
         margin: 10px;
         height: 100px;
     }
 
-    .macast-plugin-avatar {
+    .mycast-plugin-avatar {
         display: flex;
         align-items: center;
         margin: 10px;
     }
 
-    .macast-plugin-header {
+    .mycast-plugin-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         margin-top: 10px;
     }
 
-    .macast-plugin-footer {
+    .mycast-plugin-footer {
         display: flex;
         justify-content: space-between;
     }
 
-    .macast-plugin-install {
+    .mycast-plugin-install {
         margin: 10px;
         margin-right: 16px;
     }
 
-    .macast-plugin-author {
+    .mycast-plugin-author {
         margin-left: 8px;
     }
 
-    .macast-plugin-repo {
+    .mycast-plugin-repo {
         width: 3rem;
         height: 3rem;
         position: fixed;

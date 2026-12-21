@@ -250,7 +250,7 @@ class App:
         if self.platform == Platform.Darwin:
             rumps.alert(content)
         else:
-            self.notification(content, "Macast")
+            self.notification(content, "Mycast")
 
     def notification(self, title, content, sound=True):
         if self.platform == Platform.Darwin:
@@ -277,7 +277,7 @@ class App:
                 logger.error(e)
                 callback()
         else:
-            self.notification("Macast", content)
+            self.notification("Mycast", content)
             if callback:
                 callback()
 
@@ -320,7 +320,7 @@ class App:
 if __name__ == '__main__':
     class DemoApp(App):
         def __init__(self):
-            super(DemoApp, self).__init__("Macast",
+            super(DemoApp, self).__init__("Mycast",
                                           "assets/menu_light.png",
                                           [MenuItem("Add",
                                                     self.add,

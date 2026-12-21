@@ -16,9 +16,9 @@ import cherrypy
 import gettext
 from enum import Enum
 
-from macast.utils import Setting
-from macast.renderer import Renderer, RendererSetting
-from macast.gui import App, MenuItem
+from mycast.utils import Setting
+from mycast.renderer import Renderer, RendererSetting
+from mycast.gui import App, MenuItem
 
 if os.name == 'nt':
     import _winapi
@@ -55,9 +55,9 @@ class MPVRenderer(Renderer):
         _ = lang
         mpv_rand = random.randint(0, 9999)
         if os.name == 'nt':
-            self.mpv_sock = Setting.get_base_path(r"\\.\pipe\macast_mpvsocket{}".format(mpv_rand))
+            self.mpv_sock = Setting.get_base_path(r"\\.\pipe\mycast_mpvsocket{}".format(mpv_rand))
         else:
-            self.mpv_sock = '/tmp/macast_mpvsocket{}'.format(mpv_rand)
+            self.mpv_sock = '/tmp/mycast_mpvsocket{}'.format(mpv_rand)
         self.path = path
         self.proc = None
         self.title = Setting.get_friendly_name()
@@ -418,7 +418,7 @@ class MPVRenderer(Renderer):
                 logger.error("mpv restarting")
         if error_time <= 0:
             # some thing wrong with mpv
-            cherrypy.engine.publish("app_notify", "Macast", "MPV Can't start")
+            cherrypy.engine.publish("app_notify", "Mycast", "MPV Can't start")
             logger.error("mpv cannot start")
             threading.Thread(target=lambda: Setting.stop_service(), name="MPV_STOP_SERVICE").start()
 
